@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Gasto rápido</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#eee;min-height:100vh;display:flex;justify-content:center;padding:20px}
+.box{width:100%;max-width:420px}
+h1{font-size:20px;margin-bottom:4px}
+.sub{font-size:12px;color:#8a919e;margin-bottom:18px}
+label{display:block;font-size:12px;color:#8a919e;margin:12px 0 4px}
+input,select{width:100%;padding:14px;font-size:18px;border-radius:10px;border:1px solid #2a2f3a;background:#1a1d24;color:#eee}
+input#monto{font-size:30px;font-weight:700;text-align:center}
+button{width:100%;margin-top:18px;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#e5484d;color:#fff}
+button.sec{background:#2a2f3a;font-size:14px;padding:10px;margin-top:10px}
+button:disabled{opacity:.5}
+#msg{margin-top:14px;text-align:center;font-size:14px;min-height:20px}
+.ok{color:#46c37b}.err{color:#ff7a7a}
+#login,#form{display:none}
+#ultimos{margin-top:22px;font-size:13px;color:#8a919e}
+#ultimos div{padding:6px 0;border-top:1px solid #1f232b;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>💸 Gasto rápido</h1>
+  <div class="sub" id="sub">Cargando…</div>
+
+  <div id="login">
+    <button id="btn-login" style="background:#4285f4">Entrar con Google</button>
+  </div>
+
+  <div id="form">
+    <label>Monto</label>
+    <input id="monto" type="number" inputmode="decimal" placeholder="0">
+    <label>En qué gasté</label>
+    <input id="desc" type="text" placeholder="Ej: GNC, almuerzo, peaje">
+    <label>Categoría</label>
+    <select id="cat"></select>
+    <label>Cuenta</label>
+    <select id="cuenta"></select>
+    <label>Fecha</label>
+    <input id="fecha" type="date">
+    <button id="btn-guardar">Guardar gasto</button>
+    <div id="msg"></div>
+    <div id="ultimos"></div>
+    <button class="sec" id="btn-salir">Cerrar sesión</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyC43KKPmOu-YYY9HIXBX8Ab7cAaHQWZD1w",
+  authDomain: "finanzaswalter-f92fe.firebaseapp.com",
+  projectId: "finanzaswalter-f92fe",
+  storageBucket: "finanzaswalter-f92fe.firebasestorage.app",
+  messagingSenderId: "57961990657",
+  appId: "1:57961990657:web:e904456ecb961dd4fa4e00"
+});
+var auth = firebase.auth(), db = firebase.firestore();
+var CATS = ['GNC/Nafta','Comida','Materiales','Peajes','Transporte','Salud','Comunes','Impuestos','Empresa','Otros'];
+var user = null, cuentas = [];
+
+function $(id){return document.getElementById(id);}
+function hoy(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-AR');}
+function msg(t,c){$('msg').textContent=t;$('msg').className=c||'';}
+
+function cargarDatos(){
+  return db.collection('usuarios').doc(user.uid).get().then(function(s){
+    if(!s.exists) throw new Error('No hay datos en la nube');
+    var DB = JSON.parse(s.data().data);
+    cuentas = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';});
+    $('cuenta').innerHTML = cuentas.map(function(c){return '<option value="'+c.id+'">'+c.nombre+'</option>';}).join('');
+    $('cat').innerHTML = CATS.map(function(c){return '<option>'+c+'</option>';}).join('');
+    var uc = localStorage.getItem('gr_cuenta'), ucat = localStorage.getItem('gr_cat');
+    if(uc) $('cuenta').value = uc;
+    if(ucat) $('cat').value = ucat;
+    var ult = DB.movimientos.filter(function(m){return m.tipo==='egreso';}).slice(-3).reverse();
+    $('ultimos').innerHTML = ult.length ? '<div style="border:0;padding-bottom:2px">Últimos gastos</div>'+ult.map(function(m){return '<div><span>'+m.desc+'</span><span>'+fmt(m.monto)+'</span></div>';}).join('') : '';
+  });
+}
+
+auth.onAuthStateChanged(function(u){
+  if(!u){ $('sub').textContent='Iniciá sesión'; $('login').style.display='block'; $('form').style.display='none'; return; }
+  user = u;
+  $('login').style.display='none';
+  $('sub').textContent = 'Sincronizando…';
+  cargarDatos().then(function(){
+    $('sub').textContent = u.displayName || u.email;
+    $('form').style.display='block';
+    $('fecha').value = hoy();
+    $('monto').focus();
+  }).catch(function(e){ $('sub').textContent='Error: '+e.message; $('form').style.display='block'; });
+});
+
+$('btn-login').onclick = function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){$('sub').textContent='Error: '+e.message;}); };
+$('btn-salir').onclick = function(){ auth.signOut(); };
+
+$('btn-guardar').onclick = function(){
+  var monto = parseFloat($('monto').value);
+  var desc = $('desc').value.trim();
+  if(!monto || monto<=0){ msg('Poné el monto','err'); return; }
+  if(!desc){ msg('Poné en qué gasté','err'); return; }
+  var btn = $('btn-guardar'); btn.disabled = true; msg('Guardando…');
+  var ref = db.collection('usuarios').doc(user.uid);
+  // Lee lo último de la nube justo antes de guardar, para no pisar nada
+  ref.get().then(function(s){
+    var DB = JSON.parse(s.data().data);
+    DB.movimientos.push({
+      id: Date.now()+Math.floor(Math.random()*10000),
+      tipo:'egreso', desc:desc, monto:monto,
+      fecha: $('fecha').value || hoy(),
+      cat: $('cat').value, cuenta: $('cuenta').value,
+      notas:'', trabajoId:null
+    });
+    return ref.set({data: JSON.stringify(DB), updated: new Date().toISOString()});
+  }).then(function(){
+    localStorage.setItem('gr_cuenta',$('cuenta').value);
+    localStorage.setItem('gr_cat',$('cat').value);
+    $('monto').value=''; $('desc').value='';
+    msg('✓ Guardado: '+fmt(monto)+' · '+desc,'ok');
+    btn.disabled=false; $('monto').focus();
+    cargarDatos();
+  }).catch(function(e){ msg('Error: '+e.message,'err'); btn.disabled=false; });
+};
+</script>
+</body>
+</html>
