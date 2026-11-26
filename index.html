@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>FinanzasWalter V30</title>
+<title>FinanzasWalter V31</title>
 <style>
 :root {
   --bg:#f0f2f5; --card:#fff; --text:#1a1a2e; --t2:#6b7280;
@@ -22,6 +22,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--s2);display:flex;z-index:100}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px;cursor:pointer;font-size:10px;color:var(--t2);gap:2px;border:none;background:none}
 .tab.active{color:var(--blue)}
+.tab-plus span{background:var(--blue);color:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-top:-2px}
+.tab-plus.active span{background:var(--blue)}
+.banco{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--s2)}
+.banco:last-child{border-bottom:none}
+.banco .nom{font-size:14px;font-weight:600}
+.banco .rol{font-size:11px;color:var(--t2)}
+.banco .val{font-size:20px;font-weight:700;text-align:right}
+.banco .meta{font-size:11px;color:var(--t2);text-align:right;cursor:pointer}
+.mas-btn{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:none;border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:10px;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.mas-btn small{display:block;font-weight:400;color:var(--t2);font-size:12px}
 .tab span{font-size:20px}
 #pend-n{font-style:normal;background:var(--red);color:#fff;border-radius:9px;font-size:9px;font-weight:700;padding:1px 5px;margin-left:2px;vertical-align:top;display:none}
 details.det{margin:6px 0}
@@ -150,31 +160,38 @@ var fbDB   = firebase.firestore();
 <nav class="nav">
   <button class="tab active" id="tab-inicio" onclick="showPage('inicio','tab-inicio')"><span>🏠</span>Inicio</button>
   <button class="tab" id="tab-trabajos" onclick="showPage('trabajos','tab-trabajos')"><span>💼</span>Trabajos</button>
-  <button class="tab" id="tab-movs" onclick="showPage('movs','tab-movs')"><span>↕</span>Movim.</button>
-  <button class="tab" id="tab-ofrenda" onclick="showPage('ofrenda','tab-ofrenda')"><span>📋<i id="pend-n"></i></span>Pend.</button>
-  <button class="tab" id="tab-tarjeta" onclick="showPage('tarjeta','tab-tarjeta')"><span>💳</span>Tarjeta</button>
-  <button class="tab" id="tab-nuevo" onclick="showPage('nuevo','tab-nuevo')"><span>+</span>Cargar</button>
-  <button class="tab" id="tab-config" onclick="showPage('config','tab-config')"><span>⚙</span>Config</button>
+  <button class="tab tab-plus" id="tab-nuevo" onclick="showPage('nuevo','tab-nuevo')"><span>＋</span>Cargar</button>
+  <button class="tab" id="tab-ofrenda" onclick="showPage('ofrenda','tab-ofrenda')"><span>📋<i id="pend-n"></i></span>Por hacer</button>
+  <button class="tab" id="tab-mas" onclick="showPage('mas','tab-mas')"><span>☰</span>Más</button>
+  <button class="tab" id="tab-movs" style="display:none"></button>
+  <button class="tab" id="tab-tarjeta" style="display:none"></button>
+  <button class="tab" id="tab-config" style="display:none"></button>
 </nav>
 
 <!-- INICIO -->
 <div id="inicio" class="page active">
-  <div class="banner">
+  <div class="banner" style="display:none">
     <div class="banner-label">Saldo acumulado total</div>
     <div class="banner-value" id="saldo-total">$0</div>
     <div class="banner-sub" id="saldo-sub">Cargando...</div>
   </div>
   <div id="inicio-extra"></div>
-  <div class="kpi-grid">
+  <div class="kpi-grid" style="display:none">
     <div class="kpi green"><div class="kpi-label">Ingresos del mes</div><div class="kpi-value" id="kpi-ing">$0</div></div>
     <div class="kpi red"><div class="kpi-label">Egresos del mes</div><div class="kpi-value" id="kpi-egr">$0</div></div>
     <div class="kpi blue"><div class="kpi-label">Balance del mes</div><div class="kpi-value" id="kpi-bal">$0</div></div>
     <div class="kpi gold"><div class="kpi-label">Pendiente cobrar</div><div class="kpi-value" id="kpi-pend">$0</div></div>
   </div>
-  <div class="sec">Cuentas</div>
-  <div class="cta-strip" id="cta-strip"></div>
+  <div class="cta-strip" id="cta-strip" style="display:none"></div>
   <div class="sec">Últimos movimientos</div>
   <div class="card"><div id="ultimos-movs"></div></div>
+</div>
+
+<!-- MAS -->
+<div id="mas" class="page">
+  <button class="mas-btn" onclick="showPage('movs','tab-mas')"><span style="font-size:24px">↕</span><div>Movimientos<small>Todo lo cargado, buscar y corregir</small></div></button>
+  <button class="mas-btn" onclick="showPage('tarjeta','tab-mas')"><span style="font-size:24px">💳</span><div>Tarjeta<small>Gastos y cuotas de la VISA</small></div></button>
+  <button class="mas-btn" onclick="showPage('config','tab-mas')"><span style="font-size:24px">⚙</span><div>Ajustes y bancos<small>Conciliar con el banco, respaldo, reparto</small></div></button>
 </div>
 
 <!-- TRABAJOS -->
@@ -591,24 +608,71 @@ function movsDelMes() {
 }
 
 // ── RENDER INICIO ────────────────────────────────────────────────
+var ROL_CTA  = {c1:'Empresa · 50%', c2:'Personal · 30%', c4:'Ahorro · 20%'};
+// Reparto limpio 50/30/20 de todo lo cobrado desde la fecha de arranque (sin restar gastos)
+function repartoDesde() { return DB.config.repartoDesde || '2026-11-01'; }
+function totalesReparto() {
+  var r = {emp:0, per:0, aho:0, cobrado:0, aportes:0, ofrenda:0};
+  DB.trabajos.forEach(function(t){
+    if (/bonanino/i.test(t.cliente||'')) return;   // Bonanino: queda limpio entero en Santa Fe
+    (t.cuotas||[]).forEach(function(c){
+      if (!c.pagado || !c.fechaCobro || c.fechaCobro < repartoDesde()) return;
+      var x = calcRepartoCuota(t, c);
+      r.emp += x.emp; r.per += x.per; r.aho += x.aho; r.cobrado += c.monto; r.aportes += x.aporteProp; r.ofrenda += x.ofrenda;
+    });
+  });
+  r.extra = (DB.config.extraEmpresa !== undefined) ? DB.config.extraEmpresa : 100000;
+  return r;
+}
+function editarMeta(id) {
+  if (id !== 'c1') return;
+  var v = prompt('Plata limpia que va entera a Empresa sin repartir (ej. Bonanino). Hoy:', (DB.config.extraEmpresa!==undefined?DB.config.extraEmpresa:100000));
+  if (v===null) return;
+  var n = parseFloat(String(v).replace(/\./g,'').replace(',','.')); if (isNaN(n)) { toast('Número no válido'); return; }
+  DB.config.extraEmpresa = n; saveDB(); renderInicio();
+}
+function delMesT(t) { var mk = mesKey(); return !!t && ((t.fecha && t.fecha.startsWith(mk)) || (t.cuotas||[]).some(function(c){return c.pagado && c.fechaCobro && c.fechaCobro.startsWith(mk);})); }
+function trabDeOfr(o) { return DB.trabajos.find(function(x){return String(x.id)===String(o.trabajoId);}); }
+function fmtN(n){ return Math.round(n).toLocaleString("es-AR"); }
 function renderInicioExtra() {
   var el = document.getElementById('inicio-extra'); if (!el) return;
-  var ofr = ofrendasPendientes().reduce(function(s,o){return s+ofrPendiente(o);},0);
-  var apo = aportesPendientes().reduce(function(s,t){return s+aportePropDe(t);},0);
+  var ofrAll = ofrendasPendientes();
+  var ofr = ofrAll.filter(function(o){return delMesT(trabDeOfr(o));}).reduce(function(s,o){return s+ofrPendiente(o);},0);
+  var ofrViejo = ofrAll.filter(function(o){return !delMesT(trabDeOfr(o));}).reduce(function(s,o){return s+ofrPendiente(o);},0);
+  var apoAll = aportesPendientes();
+  var apo = apoAll.filter(delMesT).reduce(function(s,t){return s+aportePropDe(t);},0);
+  var apoViejo = apoAll.filter(function(t){return !delMesT(t);}).reduce(function(s,t){return s+aportePropDe(t);},0);
   var banco = pendientesBanco().length;
   var saldo = saldoAcumulado();
   var disp = saldo - ofr - apo;
-  var conc = DB.config.ultConc;
-  var concTxt = conc ? 'Conciliado el '+fmtF(conc.fecha)+(conc.ok?' ✓':' (con diferencias)') : 'Todavía no conciliaste con los bancos';
-  el.innerHTML = '<div class="card" style="margin-bottom:10px">'+
-    '<div class="row2"><span>Saldo total</span><strong>'+fmt(saldo)+'</strong></div>'+
-    '<div class="row2"><span style="color:var(--t2)">− Ofrenda por dar</span><span>'+fmt(ofr)+'</span></div>'+
-    '<div class="row2"><span style="color:var(--t2)">− Aportes por pagar (de lo cobrado)</span><span>'+fmt(apo)+'</span></div>'+
-    '<div class="row2" style="font-weight:700"><span>Disponible real</span><span style="color:'+(disp>=0?'var(--green)':'var(--red)')+'">'+fmt(disp)+'</span></div>'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--t2)">'+
-      '<span>'+concTxt+'</span>'+
-      (banco ? '<button class="btn mini" onclick="showPage(\'ofrenda\',\'tab-ofrenda\')">'+banco+' para hacer en el banco →</button>' : '')+
-    '</div></div>';
+  var h = '<div class="card" style="margin-bottom:10px"><div style="font-size:12px;color:var(--t2);margin-bottom:2px">Plata en tus bancos</div>';
+  var tr = totalesReparto();
+  var toca = {c1: tr.emp + tr.extra, c2: tr.per, c4: tr.aho};
+  ['c1','c2','c4'].forEach(function(id){
+    if (!DB.cuentas.some(function(c){return c.id===id;})) return;
+    var sd = saldoCuenta(id);
+    h += '<div class="banco"><div><div class="nom">'+ctaNombre(id)+'</div><div class="rol">'+ROL_CTA[id]+'</div></div>'+
+      '<div><div class="val" style="color:'+(sd>=0?'var(--text)':'var(--red)')+'">'+fmt(sd)+'</div>'+
+      '<div class="meta"'+(id==='c1'?' onclick="editarMeta(\'c1\')"':'')+'>Te toca desde el '+repartoDesde().split('-').reverse().join('/')+': <strong>'+fmt(toca[id])+'</strong>'+(id==='c1'&&tr.extra?' (incl. '+fmt(tr.extra)+' limpios) ✎':'')+'</div></div></div>';
+  });
+  h += '<div style="font-size:11px;color:var(--t2);padding-top:8px">Cobrado '+fmt(tr.cobrado)+' − aportes '+fmt(tr.aportes)+' − ofrenda '+fmt(tr.ofrenda)+' = '+fmt(tr.cobrado-tr.aportes-tr.ofrenda)+' para repartir 50/30/20</div>';
+  h += '<div style="font-size:12px;color:var(--t2);padding-top:8px;display:flex;justify-content:space-between"><span>Total en la app</span><strong style="color:var(--text)">'+fmt(saldo)+'</strong></div></div>';
+  h += '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:baseline">'+
+    '<span style="font-size:13px;color:var(--t2)">Disponible real</span>'+
+    '<strong style="font-size:22px;color:'+(disp>=0?'var(--green)':'var(--red)')+'">'+fmt(disp)+'</strong></div>'+
+    '<div style="font-size:11px;color:var(--t2);margin-top:4px">Saldo menos ofrenda ('+fmt(ofr)+') y aportes ('+fmt(apo)+') de este mes'+
+    ((ofrViejo+apoViejo)>0 ? '. Meses anteriores sin marcar: '+fmt(ofrViejo+apoViejo)+' (no restan)' : '')+'</div></div>';
+  var hacer = banco + apoAll.filter(delMesT).length + ofrAll.filter(function(o){return delMesT(trabDeOfr(o));}).length;
+  if (hacer) h += '<button class="btn pri full" style="margin-bottom:10px" onclick="showPage(\'ofrenda\',\'tab-ofrenda\')">📋 Tenés '+hacer+' cosas por hacer →</button>';
+  var movs = movsDelMes();
+  var ing = movs.filter(function(m){return m.tipo==='ingreso';}).reduce(function(a,m){return a+m.monto;},0);
+  var egr = movs.filter(function(m){return m.tipo==='egreso';}).reduce(function(a,m){return a+m.monto;},0);
+  var pc = 0; DB.trabajos.forEach(function(t){ (t.cuotas||[]).forEach(function(c){ if(!c.pagado) pc += c.monto; }); });
+  h += '<div class="card" style="margin-bottom:10px"><div style="font-size:12px;color:var(--t2);margin-bottom:6px">Este mes</div>'+
+    '<div class="row2"><span>Entró</span><strong style="color:var(--green)">'+fmt(ing)+'</strong></div>'+
+    '<div class="row2"><span>Salió</span><strong style="color:var(--red)">'+fmt(egr)+'</strong></div>'+
+    '<div class="row2"><span>Falta cobrar</span><strong style="color:var(--gold)">'+fmt(pc)+'</strong></div></div>';
+  el.innerHTML = h;
 }
 
 function renderInicio() {
@@ -642,7 +706,7 @@ function renderInicio() {
 
   // Últimos movimientos
   var ul = document.getElementById('ultimos-movs');
-  var ultimos = DB.movimientos.slice().sort(function(a,b){return b.fecha.localeCompare(a.fecha)||b.id-a.id;}).slice(0,8);
+  var ultimos = DB.movimientos.slice().sort(function(a,b){return b.fecha.localeCompare(a.fecha)||b.id-a.id;}).slice(0,5);
   if (!ultimos.length) { ul.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Sin movimientos aún</div>'; return; }
   ul.innerHTML = ultimos.map(function(m){ return movHtml(m); }).join('');
 }
@@ -1276,7 +1340,7 @@ function ofrendasPendientes() {
 }
 function actualizarBadge() {
   var el = document.getElementById('pend-n'); if (!el) return;
-  var n = pendientesBanco().length + aportesPendientes().length + ofrendasPendientes().length;
+  var n = pendientesBanco().length + aportesPendientes().filter(delMesT).length + ofrendasPendientes().filter(function(o){return delMesT(trabDeOfr(o));}).length;
   el.textContent = n || ''; el.style.display = n ? 'inline-block' : 'none';
 }
 
@@ -1894,7 +1958,7 @@ function resetearTodo() {
 function iniciarApp(user) {
   var foto = document.getElementById('user-photo');
   if (user.photoURL) { foto.src = user.photoURL; foto.style.display='block'; }
-  document.getElementById('app-sub').textContent = 'V30 · ' + (user.displayName||user.email);
+  document.getElementById('app-sub').textContent = 'V31 · ' + (user.displayName||user.email);
   document.getElementById('auth-screen').style.display = 'none';
 
   var now = new Date();
