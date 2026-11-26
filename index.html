@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>FinanzasWalter V30</title>
+<style>
+:root {
+  --bg:#f0f2f5; --card:#fff; --text:#1a1a2e; --t2:#6b7280;
+  --s1:#f8f9fa; --s2:#e5e7eb; --blue:#2563eb; --green:#16a34a;
+  --red:#dc2626; --amber:#d97706; --gold:#b45309;
+  --radius:14px; --shadow:0 2px 12px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+.app-header{background:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+.app-title{font-size:16px;font-weight:700}
+.app-sub{font-size:11px;color:var(--t2)}
+.mes-nav{background:none;border:1px solid var(--s2);border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer}
+.mes-label{font-size:13px;font-weight:600;min-width:90px;text-align:center}
+.mes-ctrl{display:flex;align-items:center;gap:6px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--s2);display:flex;z-index:100}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px;cursor:pointer;font-size:10px;color:var(--t2);gap:2px;border:none;background:none}
+.tab.active{color:var(--blue)}
+.tab span{font-size:20px}
+#pend-n{font-style:normal;background:var(--red);color:#fff;border-radius:9px;font-size:9px;font-weight:700;padding:1px 5px;margin-left:2px;vertical-align:top;display:none}
+details.det{margin:6px 0}
+details.det summary{font-size:12px;color:var(--blue);cursor:pointer;padding:4px 0;font-weight:600}
+.warn-box{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:8px;color:#92400e}
+.ok-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:8px;color:#166534}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s2)}
+.row2:last-child{border-bottom:none}
+.mini{font-size:12px;padding:4px 10px}
+.inp{width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px}
+.page{display:none;padding:12px 12px 8px}
+.page.active{display:block}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px}
+.kpi-label{font-size:11px;color:var(--t2);margin-bottom:4px}
+.kpi-value{font-size:20px;font-weight:700}
+.kpi-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.kpi.green .kpi-value{color:var(--green)}
+.kpi.red .kpi-value{color:var(--red)}
+.kpi.blue .kpi-value{color:var(--blue)}
+.kpi.gold .kpi-value{color:var(--gold)}
+.banner{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;border-radius:var(--radius);padding:16px;margin-bottom:10px}
+.banner-label{font-size:12px;opacity:.8}
+.banner-value{font-size:32px;font-weight:700;margin:4px 0}
+.banner-sub{font-size:12px;opacity:.7}
+.sec{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+.btn{border:1px solid var(--s2);background:var(--card);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.full{width:100%;margin-top:8px}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.form-row label{font-size:12px;font-weight:600;color:var(--t2)}
+.form-row input,.form-row select,.form-row textarea{border:1px solid var(--s2);border-radius:8px;padding:9px 11px;font-size:14px;background:var(--s1);width:100%;color:var(--text)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toggle{display:flex;border:1px solid var(--s2);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.toggle button{flex:1;padding:9px;border:none;background:none;font-size:13px;cursor:pointer;font-weight:500;color:var(--t2)}
+.toggle button.active{background:var(--blue);color:#fff}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:20px 20px 0 0;width:100%;padding:20px;max-height:92vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:14px}
+.modal-close{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--t2)}
+.work-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.work-title{font-size:15px;font-weight:700}
+.work-sub{font-size:12px;color:var(--t2);margin:2px 0 8px}
+.work-progress{height:6px;background:var(--s2);border-radius:3px;margin:8px 0}
+.work-progress-bar{height:100%;border-radius:3px;background:var(--green)}
+.work-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mov-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--s2)}
+.mov-item:last-child{border-bottom:none}
+.mov-desc{font-size:13px;font-weight:600}
+.mov-meta{font-size:11px;color:var(--t2);margin-top:2px}
+.mov-val{font-size:14px;font-weight:700}
+.mov-val.ing{color:var(--green)}
+.mov-val.egr{color:var(--red)}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.filtro-btn{border:1px solid var(--s2);background:var(--card);border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.filtro-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.reparto-box{background:var(--s1);border-radius:10px;padding:10px;margin-top:8px}
+.reparto-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+.reparto-row.total{font-weight:700;border-top:1px solid var(--s2);margin-top:4px;padding-top:6px;font-size:13px}
+.reparto-barra{height:8px;border-radius:4px;display:flex;overflow:hidden;margin:6px 0}
+.cuota-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--s2)}
+.cuota-item:last-child{border-bottom:none}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.badge.verde{background:#dcfce7;color:var(--green)}
+.badge.naranja{background:#fef3c7;color:var(--amber)}
+.badge.rojo{background:#fee2e2;color:var(--red)}
+.cta-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.cta-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;min-width:150px}
+.cta-name{font-size:11px;color:var(--t2);font-weight:600}
+.cta-saldo{font-size:17px;font-weight:700;margin-top:2px}
+.empty{text-align:center;padding:30px 16px;color:var(--t2)}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyC43KKPmOu-YYY9HIXBX8Ab7cAaHQWZD1w",
+  authDomain: "finanzaswalter-f92fe.firebaseapp.com",
+  projectId: "finanzaswalter-f92fe",
+  storageBucket: "finanzaswalter-f92fe.firebasestorage.app",
+  messagingSenderId: "57961990657",
+  appId: "1:57961990657:web:e904456ecb961dd4fa4e00"
+};
+firebase.initializeApp(firebaseConfig);
+var fbAuth = firebase.auth();
+var fbDB   = firebase.firestore();
+</script>
+</head>
+<body>
+
+
+<div id="auth-screen" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1e3a5f,#2563eb);padding:24px;position:fixed;inset:0;z-index:999">
+  <div style="text-align:center;color:#fff;margin-bottom:32px">
+    <div style="font-size:48px;margin-bottom:12px">💰</div>
+    <div style="font-size:28px;font-weight:700">FinanzasWalter</div>
+    <div style="font-size:14px;opacity:.7;margin-top:6px">V28 · Tu gestión financiera personal</div>
+  </div>
+  <button id="btn-google-login" style="background:#fff;color:#1a1a2e;border:none;border-radius:12px;padding:14px 28px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.2)">
+    <img src="https://www.google.com/favicon.ico" style="width:20px;height:20px">
+    Iniciar sesión con Google
+  </button>
+  <div id="auth-error" style="color:#fca5a5;font-size:13px;margin-top:16px;display:none"></div>
+</div>
+
+<div class="app-header">
+  <div>
+    <div class="app-title">FinanzasWalter</div>
+    <div class="app-sub" id="app-sub">V27 · Cargando...</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px"><img id="user-photo" style="width:28px;height:28px;border-radius:50%;display:none"><button onclick="cerrarSesion()" style="background:none;border:1px solid var(--s2);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:var(--t2)" title="Cerrar sesión">Salir</button></div><div class="mes-ctrl">
+    <button class="mes-nav" onclick="cambiarMes(-1)">‹</button>
+    <div class="mes-label" id="mes-label">–</div>
+    <button class="mes-nav" onclick="cambiarMes(1)">›</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="tab active" id="tab-inicio" onclick="showPage('inicio','tab-inicio')"><span>🏠</span>Inicio</button>
+  <button class="tab" id="tab-trabajos" onclick="showPage('trabajos','tab-trabajos')"><span>💼</span>Trabajos</button>
+  <button class="tab" id="tab-movs" onclick="showPage('movs','tab-movs')"><span>↕</span>Movim.</button>
+  <button class="tab" id="tab-ofrenda" onclick="showPage('ofrenda','tab-ofrenda')"><span>📋<i id="pend-n"></i></span>Pend.</button>
+  <button class="tab" id="tab-tarjeta" onclick="showPage('tarjeta','tab-tarjeta')"><span>💳</span>Tarjeta</button>
+  <button class="tab" id="tab-nuevo" onclick="showPage('nuevo','tab-nuevo')"><span>+</span>Cargar</button>
+  <button class="tab" id="tab-config" onclick="showPage('config','tab-config')"><span>⚙</span>Config</button>
+</nav>
+
+<!-- INICIO -->
+<div id="inicio" class="page active">
+  <div class="banner">
+    <div class="banner-label">Saldo acumulado total</div>
+    <div class="banner-value" id="saldo-total">$0</div>
+    <div class="banner-sub" id="saldo-sub">Cargando...</div>
+  </div>
+  <div id="inicio-extra"></div>
+  <div class="kpi-grid">
+    <div class="kpi green"><div class="kpi-label">Ingresos del mes</div><div class="kpi-value" id="kpi-ing">$0</div></div>
+    <div class="kpi red"><div class="kpi-label">Egresos del mes</div><div class="kpi-value" id="kpi-egr">$0</div></div>
+    <div class="kpi blue"><div class="kpi-label">Balance del mes</div><div class="kpi-value" id="kpi-bal">$0</div></div>
+    <div class="kpi gold"><div class="kpi-label">Pendiente cobrar</div><div class="kpi-value" id="kpi-pend">$0</div></div>
+  </div>
+  <div class="sec">Cuentas</div>
+  <div class="cta-strip" id="cta-strip"></div>
+  <div class="sec">Últimos movimientos</div>
+  <div class="card"><div id="ultimos-movs"></div></div>
+</div>
+
+<!-- TRABAJOS -->
+<div id="trabajos" class="page">
+  <button class="btn pri full" onclick="abrirModalTrabajo(null)" style="margin-bottom:10px">+ Nuevo trabajo</button>
+  <div class="toggle" style="margin-bottom:10px">
+    <button class="active" onclick="setFiltroTrab('activos',this)">Activos</button>
+    <button onclick="setFiltroTrab('todos',this)">Todos</button>
+  </div>
+  <div id="lista-trabajos"></div>
+</div>
+
+<!-- MOVIMIENTOS -->
+<div id="movs" class="page">
+  <div id="cuotas-tarjeta-section" style="display:none">
+    <div class="sec">💳 Cuotas tarjeta pendientes este mes</div>
+    <div class="card"><div id="lista-cuotas-mes"></div></div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <input id="mov-buscar" class="inp" placeholder="Buscar en todas las fechas…" oninput="renderMovs()" style="flex:1.4">
+    <select id="mov-cuenta" class="inp" onchange="renderMovs()" style="flex:1"><option value="">Todas las cuentas</option></select>
+  </div>
+  <div class="filtros">
+    <button class="filtro-btn active" onclick="setFiltroMov('todos',this)">Todos</button>
+    <button class="filtro-btn" onclick="setFiltroMov('ingreso',this)">Ingresos</button>
+    <button class="filtro-btn" onclick="setFiltroMov('egreso',this)">Egresos</button>
+    <button class="filtro-btn" onclick="setFiltroMov('Transferencia',this)">Transfer.</button>
+  </div>
+  <div class="card"><div id="lista-movs"></div></div>
+</div>
+
+<!-- OFRENDA -->
+<div id="ofrenda" class="page">
+  <div class="sec">🏦 Para hacer en el banco</div>
+  <div class="card"><div id="lista-banco"></div></div>
+  <div class="sec">📎 Aportes por pagar (Colegio y Caja)</div>
+  <div id="lista-aportes"></div>
+  <div class="sec">✨ Ofrenda</div>
+  <div class="kpi-grid">
+    <div class="kpi gold"><div class="kpi-label">Total a dar</div><div class="kpi-value" id="ofr-total">$0</div></div>
+    <div class="kpi green"><div class="kpi-label">Ya dado</div><div class="kpi-value" id="ofr-dado">$0</div></div>
+  </div>
+  <div class="sec">Por trabajo</div>
+  <button class="btn full" id="btn-ofr-todas" onclick="toggleOfrTodas()" style="margin-bottom:8px;font-size:12px">Ver también meses anteriores sin dar</button>
+  <div id="lista-ofrenda"></div>
+</div>
+
+<!-- TARJETA -->
+<div id="tarjeta" class="page">
+  <div class="kpi-grid">
+    <div class="kpi red"><div class="kpi-label">Total adeudado</div><div class="kpi-value" id="tar-total">$0</div></div>
+    <div class="kpi gold"><div class="kpi-label">Vence este mes</div><div class="kpi-value" id="tar-mes">$0</div></div>
+  </div>
+  <div class="sec">Compras en cuotas</div>
+  <div id="lista-tarjeta"></div>
+</div>
+
+<!-- CARGAR -->
+<div id="nuevo" class="page">
+  <div class="toggle">
+    <button class="active" onclick="setTipoMov('ingreso',this)">↑ Ingreso</button>
+    <button onclick="setTipoMov('egreso',this)">↓ Egreso</button>
+    <button onclick="setTipoMov('transferencia',this)">↔ Transfer.</button>
+    <button onclick="setTipoMov('tarjeta',this)">💳 Tarjeta</button>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:6px">
+    <div class="form-row"><label>Descripción</label><input id="nm-desc" type="text" placeholder=""></div>
+    <div class="fg2">
+      <div class="form-row"><label>Monto ($)</label><input id="nm-monto" type="number" placeholder="0" oninput="actualizarPreview()"></div>
+      <div class="form-row"><label>Fecha</label><input id="nm-fecha" type="date"></div>
+    </div>
+    <div id="nm-campos-normal">
+      <div class="form-row"><label>Categoría</label><select id="nm-cat"></select></div>
+      <div class="form-row"><label>Cuenta</label><select id="nm-cuenta"></select></div>
+    </div>
+    <div id="nm-campos-transfer" style="display:none">
+      <div class="form-row"><label>Cuenta origen</label><select id="nm-origen"></select></div>
+      <div class="form-row"><label>Cuenta destino</label><select id="nm-destino"></select></div>
+    </div>
+    <div id="nm-campos-tarjeta" style="display:none">
+      <div class="form-row"><label>Categoría</label><select id="nm-cat-tar"></select></div>
+      <div class="fg2">
+        <div class="form-row"><label>Cuotas</label><input id="nm-cuotas" type="number" min="1" max="48" placeholder="1" oninput="actualizarPreview()"></div>
+        <div class="form-row"><label>1er vencimiento</label><input id="nm-venc" type="date"></div>
+      </div>
+      <div id="nm-cuotas-preview" style="font-size:12px;color:var(--t2);margin-top:2px"></div>
+    </div>
+    <div class="form-row"><label>Notas (opcional)</label><input id="nm-notas" type="text"></div>
+    <button class="btn pri full" onclick="guardarMovimiento()">Guardar</button>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div id="config" class="page">
+  <div class="sec">🔎 Conciliar con los bancos</div>
+  <div class="card" id="conc-box"></div>
+  <div id="conc-res"></div>
+  <div class="sec">Reparto (%)</div>
+  <div class="card">
+    <div class="fg2">
+      <div class="form-row"><label>Empresa</label><input id="cfg-emp" type="number" min="0" max="100"></div>
+      <div class="form-row"><label>Personal</label><input id="cfg-per" type="number" min="0" max="100"></div>
+    </div>
+    <div class="form-row"><label>Ahorro</label><input id="cfg-aho" type="number" min="0" max="100"></div>
+    <button class="btn pri full" onclick="guardarConfig()">Guardar configuración</button>
+  </div>
+  <div class="sec">Tipo de cambio USD</div>
+  <div class="card">
+    <div class="form-row"><label>1 USD = $</label><input id="cfg-tc" type="number"></div>
+    <button class="btn pri full" onclick="guardarTC()">Guardar tipo de cambio</button>
+  </div>
+  <div class="sec">Gastos fijos mensuales</div>
+  <div class="card"><div id="lista-fijos"></div><button class="btn full" onclick="agregarFijo()">+ Agregar gasto fijo</button></div>
+  <div class="sec">Cuentas</div>
+  <div class="card"><div id="lista-cuentas"></div><button class="btn full" onclick="abrirModalCuenta(null)">+ Nueva cuenta</button></div>
+  <div class="sec">Datos</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <button class="btn full" onclick="exportarJSON()">⬇ Exportar backup JSON</button>
+    <label class="btn full" style="text-align:center;cursor:pointer">⬆ Importar backup JSON<input type="file" accept=".json" style="display:none" onchange="importarJSON(this)"></label>
+    <button class="btn danger full" onclick="resetearTodo()">⚠ Resetear todo</button>
+  </div>
+</div>
+
+<!-- MODAL TRABAJO -->
+<div class="modal-overlay" id="modal-trabajo">
+  <div class="modal-box">
+    <button class="modal-close" onclick="cerrarModal('modal-trabajo')">×</button>
+    <div class="modal-title" id="mt-titulo">Nuevo trabajo</div>
+    <div class="form-row"><label>Cliente</label><input id="mt-cliente" type="text"></div>
+    <div class="fg2">
+      <div class="form-row"><label>Tipo</label><select id="mt-tipo"><option>REP</option><option>VEP</option><option>Mensura</option><option>Subdivisión</option><option>Loteo</option><option>PH</option><option>Topografia</option><option>Otro</option></select></div>
+      <div class="form-row"><label>Expediente</label><input id="mt-exp" type="text"></div>
+    </div>
+    <div class="fg2">
+      <div class="form-row"><label>Total honorarios ($)</label><input id="mt-total" type="number" oninput="recalcTrabajo()"></div>
+      <div class="form-row"><label>Fecha</label><input id="mt-fecha" type="date"></div>
+    </div>
+    <div class="fg2">
+      <div class="form-row"><label>Aporte Colegio ($)</label><input id="mt-colegio" type="number" placeholder="0" oninput="recalcTrabajo()"></div>
+      <div class="form-row"><label>Aporte Caja ($)</label><input id="mt-caja" type="number" placeholder="0" oninput="recalcTrabajo()"></div>
+    </div>
+    <div id="mt-reparto" class="reparto-box" style="display:none"></div>
+    <div class="sec" style="margin-top:12px">Cuotas de cobro</div>
+    <div id="mt-cuotas-lista"></div>
+    <button class="btn full" onclick="agregarCuotaTrabajo()" style="margin-bottom:10px">+ Agregar cuota</button>
+    <div class="form-row"><label>Notas</label><textarea id="mt-notas" rows="2"></textarea></div>
+    <button class="btn pri full" onclick="guardarTrabajo()">Guardar</button>
+    <button class="btn danger full" id="mt-btn-elim" style="display:none;margin-top:6px" onclick="eliminarTrabajo()">Eliminar trabajo</button>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal-box">
+    <div class="modal-title" id="confirm-titulo">¿Confirmar?</div>
+    <div style="font-size:13px;color:var(--t2);margin-bottom:16px" id="confirm-msg"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn full" onclick="cerrarModal('modal-confirm')">Cancelar</button>
+      <button class="btn danger full" id="confirm-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONSTANTES ──────────────────────────────────────────────────
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const CATS_ING = ['REP','VEP','Mensura','Subdivisión','Loteo','PH','Topografia','Alquiler equipos','Transferencia recibida','Ajuste','Otro'];
+const CATS_EGR = ['Aportes','Ofrenda','GNC/Nafta','Materiales','Comida','Peajes','Tarjeta','Ahorros','Impuestos','Salud','Transporte','Comunes','Fijo','Empresa','Ajuste','Otros'];
+const CATS_TAR = ['Electrodomésticos','Ropa','Tecnología','Materiales','Salud','Otros'];
+const DB_KEY = 'fw27_data';
+
+// ── ESTADO ──────────────────────────────────────────────────────
+var DB = {};
+var selMes = new Date().getMonth();
+var selAnio = new Date().getFullYear();
+var filtroTrab = 'activos';
+var filtroMov = 'todos';
+var tipoMovActual = 'ingreso';
+var editTrabId = null;
+var cuotasModalTrab = [];
+
+// ── HELPERS ─────────────────────────────────────────────────────
+function uid() { return Date.now() + Math.floor(Math.random()*10000); }
+function hoyStr() { return new Date().toISOString().slice(0,10); }
+function mesKey(a,m) {
+  var aa = a !== undefined ? a : selAnio;
+  var mm = m !== undefined ? m : selMes;
+  return aa+'-'+(mm+1<10?'0'+(mm+1):mm+1);
+}
+function fmt(n) {
+  if (isNaN(n)||n===null||n===undefined) return '$0';
+  return '$'+Math.round(n).toLocaleString('es-AR');
+}
+function fmtF(f) {
+  if (!f) return '';
+  var p = f.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0].slice(2);
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+function confirmar(titulo, msg, labelOk, onOk) {
+  document.getElementById('confirm-titulo').textContent = titulo;
+  document.getElementById('confirm-msg').textContent = msg;
+  var btn = document.getElementById('confirm-ok');
+  btn.textContent = labelOk;
+  btn.onclick = function(){ cerrarModal('modal-confirm'); onOk(); };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+function cerrarModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ── BASE DE DATOS ────────────────────────────────────────────────
+function defaultDB() {
+  return {
+    config: { saldoInicial:0, reparto:{empresa:50,personal:30,ahorro:20}, tipoCambio:1200, gastosFijos:[] },
+    cuentas: [
+      {id:'c1',nombre:'Banco Santa Fe',tipo:'debito',uso:'empresa'},
+      {id:'c2',nombre:'Banco Santander',tipo:'debito',uso:'personal'},
+      {id:'c3',nombre:'Mercado Pago',tipo:'prepaga',uso:'movimientos'},
+      {id:'c4',nombre:'Tarjeta Naranja',tipo:'prepaga',uso:'ahorro'},
+      {id:'c5',nombre:'IOL Inversiones',tipo:'inversion',uso:'inversion'},
+      {id:'c6',nombre:'VISA Santa Fe',tipo:'credito',uso:'tarjeta'}
+    ],
+    trabajos: [],
+    movimientos: [],
+    ofrenda: [],
+    gastosTarjeta: []
+  };
+}
+
+function normalizar(d) {
+  if (!d.config) d.config = defaultDB().config;
+  if (!d.cuentas) d.cuentas = defaultDB().cuentas;
+  if (!d.trabajos) d.trabajos = [];
+  if (!d.movimientos) d.movimientos = [];
+  if (!d.ofrenda) d.ofrenda = [];
+  if (!d.gastosTarjeta) d.gastosTarjeta = [];
+  if (!d.borrados) d.borrados = [];
+  if (!d.config.gastosFijos) d.config.gastosFijos = [];
+  return d;
+}
+function loadDB() {
+  var raw = localStorage.getItem(DB_KEY);
+  if (raw) {
+    try { DB = JSON.parse(raw); } catch(e) { DB = defaultDB(); }
+  } else { DB = defaultDB(); }
+  normalizar(DB);
+}
+var lastSaveAt = 0, salvando = 0, unsubSnap = null;
+
+function hayModalAbierto() { return !!document.querySelector('.modal-overlay.show'); }
+function reemplazarEnSitio(dst, src) {
+  Object.keys(dst).forEach(function(k){ delete dst[k]; });
+  Object.keys(src).forEach(function(k){ dst[k] = src[k]; });
+}
+// Borrar dejando constancia (para que otro dispositivo no lo "resucite")
+function marcarBorrados(coleccion, pred) {
+  if (!DB.borrados) DB.borrados = [];
+  DB[coleccion].forEach(function(x){ if (pred(x)) DB.borrados.push(String(x.id)); });
+  DB[coleccion] = DB[coleccion].filter(function(x){ return !pred(x); });
+}
+function unirColeccion(k, remoto, borr, actualizar) {
+  var arr = remoto[k] || [], cambio = false, idx = {};
+  DB[k].forEach(function(x){ idx[String(x.id)] = x; });
+  arr.forEach(function(x){
+    var id = String(x.id);
+    if (borr[id]) return;
+    if (!idx[id]) { DB[k].push(x); cambio = true; }
+    else if (actualizar && JSON.stringify(idx[id]) !== JSON.stringify(x)) { reemplazarEnSitio(idx[id], x); cambio = true; }
+  });
+  var n = DB[k].length;
+  DB[k] = DB[k].filter(function(x){ return !borr[String(x.id)]; });
+  if (DB[k].length !== n) cambio = true;
+  return cambio;
+}
+// Mezcla lo que hay en la nube con lo local SIN pisar nada de ninguno de los dos lados
+function fusionarRemoto(remoto, actualizar) {
+  var borr = {}, cambio = false;
+  (DB.borrados||[]).concat(remoto.borrados||[]).forEach(function(b){ borr[String(b)] = true; });
+  ['movimientos','trabajos','gastosTarjeta'].forEach(function(k){
+    if (unirColeccion(k, remoto, borr, actualizar)) cambio = true;
+  });
+  (remoto.ofrenda||[]).forEach(function(r){
+    var l = DB.ofrenda.find(function(x){ return String(x.trabajoId)===String(r.trabajoId); });
+    if (!l) { DB.ofrenda.push(r); cambio = true; }
+    else if (r.pagado && !l.pagado) { reemplazarEnSitio(l, r); cambio = true; }
+  });
+  if (Object.keys(borr).length !== (DB.borrados||[]).length) DB.borrados = Object.keys(borr);
+  return cambio;
+}
+
+function refrescar() {
+  var a = document.querySelector('.page.active'); if (!a) return;
+  var id = a.id;
+  if (id==='inicio')   renderInicio();
+  if (id==='trabajos') renderTrabajos();
+  if (id==='movs')     renderMovs();
+  if (id==='ofrenda')  renderOfrenda();
+  if (id==='tarjeta')  renderTarjeta();
+  if (id==='config')   renderConfig();
+  actualizarBadge();
+}
+
+function saveDB() {
+  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  try { actualizarBadge(); } catch(e) {}
+  var user = fbAuth.currentUser;
+  if (!user) return;
+  var ref = fbDB.collection('usuarios').doc(user.uid);
+  lastSaveAt = Date.now();
+  function plano() { return ref.set({data: JSON.stringify(DB), updated: new Date().toISOString()}); }
+  if (!navigator.onLine) { plano().catch(function(e){ console.error(e); }); return; }
+  salvando++;
+  fbDB.runTransaction(function(tx){
+    return tx.get(ref).then(function(snap){
+      var cambio = false;
+      if (snap.exists) { try { cambio = fusionarRemoto(JSON.parse(snap.data().data), false); } catch(e) {} }
+      tx.set(ref, {data: JSON.stringify(DB), updated: new Date().toISOString()});
+      return cambio;
+    });
+  }).then(function(cambio){
+    salvando--; lastSaveAt = Date.now();
+    localStorage.setItem(DB_KEY, JSON.stringify(DB));
+    if (cambio) { refrescar(); toast('Se sumaron cambios hechos desde otro lado ✓'); }
+  }).catch(function(e){
+    salvando--; console.error('Firebase save error:', e);
+    plano().catch(function(e2){ console.error(e2); });
+  });
+}
+
+// Escucha la nube: si cargás algo desde el Gasto Rápido o la compu, se actualiza solo
+function escucharNube(user) {
+  if (unsubSnap) { try { unsubSnap(); } catch(e) {} }
+  unsubSnap = fbDB.collection('usuarios').doc(user.uid).onSnapshot(function(snap){
+    if (!snap.exists || snap.metadata.hasPendingWrites) return;
+    if (salvando > 0 || Date.now() - lastSaveAt < 3000) return;
+    var remoto; try { remoto = normalizar(JSON.parse(snap.data().data)); } catch(e) { return; }
+    var libre = !hayModalAbierto();
+    var cambio = fusionarRemoto(remoto, libre);
+    if (libre) {
+      if (JSON.stringify(DB.config) !== JSON.stringify(remoto.config)) { reemplazarEnSitio(DB.config, remoto.config); cambio = true; }
+      if (JSON.stringify(DB.cuentas) !== JSON.stringify(remoto.cuentas)) { DB.cuentas = remoto.cuentas; cambio = true; }
+    }
+    if (cambio) {
+      localStorage.setItem(DB_KEY, JSON.stringify(DB));
+      refrescar(); toast('Datos actualizados desde la nube ✓');
+    }
+  }, function(e){ console.error('Snapshot error:', e); });
+}
+
+// ── NAVEGACIÓN ───────────────────────────────────────────────────
+function showPage(id, tabId) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  if (id==='inicio')    renderInicio();
+  if (id==='trabajos')  renderTrabajos();
+  if (id==='movs')      renderMovs();
+  if (id==='ofrenda')   renderOfrenda();
+  if (id==='tarjeta')   renderTarjeta();
+  if (id==='nuevo')     initNuevoMov();
+  if (id==='config')    renderConfig();
+}
+
+function cambiarMes(delta) {
+  selMes += delta;
+  if (selMes < 0) { selMes = 11; selAnio--; }
+  if (selMes > 11) { selMes = 0; selAnio++; }
+  document.getElementById('mes-label').textContent = MESES[selMes]+' '+selAnio;
+  var active = document.querySelector('.page.active');
+  if (active) {
+    var id = active.id;
+    if (id==='inicio')   renderInicio();
+    if (id==='trabajos') renderTrabajos();
+    if (id==='movs')     renderMovs();
+    if (id==='ofrenda')  renderOfrenda();
+    if (id==='tarjeta')  renderTarjeta();
+  }
+}
+
+// ── SALDO ────────────────────────────────────────────────────────
+function saldoAcumulado() {
+  var s = DB.config.saldoInicial || 0;
+  DB.movimientos.forEach(function(m){
+    if (m.tipo==='ingreso') s += m.monto;
+    else if (m.tipo==='egreso') s -= m.monto;
+    // transferencias: no afectan total
+  });
+  return s;
+}
+
+function saldoCuenta(cid) {
+  var s = 0;
+  DB.movimientos.forEach(function(m){
+    if (m.tipo==='ingreso' && m.cuenta===cid) s += m.monto;
+    else if (m.tipo==='egreso' && m.cuenta===cid) s -= m.monto;
+    else if (m.tipo==='transferencia') {
+      if (m.cuentaDest===cid) s += m.monto;
+      if (m.cuentaOrig===cid) s -= m.monto;
+    }
+  });
+  return s;
+}
+
+function movsDelMes() {
+  var k = mesKey();
+  return DB.movimientos.filter(function(m){ return m.fecha && m.fecha.startsWith(k); });
+}
+
+// ── RENDER INICIO ────────────────────────────────────────────────
+function renderInicioExtra() {
+  var el = document.getElementById('inicio-extra'); if (!el) return;
+  var ofr = ofrendasPendientes().reduce(function(s,o){return s+ofrPendiente(o);},0);
+  var apo = aportesPendientes().reduce(function(s,t){return s+aportePropDe(t);},0);
+  var banco = pendientesBanco().length;
+  var saldo = saldoAcumulado();
+  var disp = saldo - ofr - apo;
+  var conc = DB.config.ultConc;
+  var concTxt = conc ? 'Conciliado el '+fmtF(conc.fecha)+(conc.ok?' ✓':' (con diferencias)') : 'Todavía no conciliaste con los bancos';
+  el.innerHTML = '<div class="card" style="margin-bottom:10px">'+
+    '<div class="row2"><span>Saldo total</span><strong>'+fmt(saldo)+'</strong></div>'+
+    '<div class="row2"><span style="color:var(--t2)">− Ofrenda por dar</span><span>'+fmt(ofr)+'</span></div>'+
+    '<div class="row2"><span style="color:var(--t2)">− Aportes por pagar (de lo cobrado)</span><span>'+fmt(apo)+'</span></div>'+
+    '<div class="row2" style="font-weight:700"><span>Disponible real</span><span style="color:'+(disp>=0?'var(--green)':'var(--red)')+'">'+fmt(disp)+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--t2)">'+
+      '<span>'+concTxt+'</span>'+
+      (banco ? '<button class="btn mini" onclick="showPage(\'ofrenda\',\'tab-ofrenda\')">'+banco+' para hacer en el banco →</button>' : '')+
+    '</div></div>';
+}
+
+function renderInicio() {
+  renderInicioExtra();
+  // Banner saldo
+  var s = saldoAcumulado();
+  document.getElementById('saldo-total').textContent = fmt(s);
+  document.getElementById('saldo-sub').textContent = 'Saldo inicial '+fmt(DB.config.saldoInicial)+' + historial';
+
+  // KPIs del mes
+  var movs = movsDelMes();
+  var ing = movs.filter(function(m){return m.tipo==='ingreso';}).reduce(function(a,m){return a+m.monto;},0);
+  var egr = movs.filter(function(m){return m.tipo==='egreso';}).reduce(function(a,m){return a+m.monto;},0);
+  document.getElementById('kpi-ing').textContent = fmt(ing);
+  document.getElementById('kpi-egr').textContent = fmt(egr);
+  document.getElementById('kpi-bal').textContent = fmt(ing-egr);
+
+  // Pendiente cobrar
+  var pend = 0;
+  DB.trabajos.forEach(function(t){
+    (t.cuotas||[]).forEach(function(c){ if(!c.pagado) pend += c.monto; });
+  });
+  document.getElementById('kpi-pend').textContent = fmt(pend);
+
+  // Cuentas strip
+  var strip = document.getElementById('cta-strip');
+  strip.innerHTML = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';}).map(function(c){
+    var s = saldoCuenta(c.id);
+    return '<div class="cta-card"><div class="cta-name">'+c.nombre+'</div><div class="cta-saldo" style="color:'+(s>=0?'var(--text)':'var(--red)')+'">'+fmt(s)+'</div></div>';
+  }).join('');
+
+  // Últimos movimientos
+  var ul = document.getElementById('ultimos-movs');
+  var ultimos = DB.movimientos.slice().sort(function(a,b){return b.fecha.localeCompare(a.fecha)||b.id-a.id;}).slice(0,8);
+  if (!ultimos.length) { ul.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Sin movimientos aún</div>'; return; }
+  ul.innerHTML = ultimos.map(function(m){ return movHtml(m); }).join('');
+}
+
+// ── RENDER TRABAJOS ───────────────────────────────────────────────
+function renderTrabajos() {
+  var mk = mesKey();
+  var lista = DB.trabajos.filter(function(t){
+    if (filtroTrab==='activos') return t.estado !== 'archivado';
+    return true;
+  }).sort(function(a,b){ return (b.fecha||'').localeCompare(a.fecha||''); });
+
+  var el = document.getElementById('lista-trabajos');
+  if (!lista.length) { el.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">💼</div>Sin trabajos</div></div>'; return; }
+
+  el.innerHTML = lista.map(function(t){ return trabajoHtml(t); }).join('');
+}
+
+function trabajoHtml(t) {
+  var total = t.total || 0;
+  var cobrado = (t.cuotas||[]).filter(function(c){return c.pagado;}).reduce(function(s,c){return s+c.monto;},0);
+  var pct = total > 0 ? Math.round(cobrado/total*100) : 0;
+
+  // Reparto del cobrado
+  var r = DB.config.reparto;
+  var aportes = t.aportes || {total:0};
+  var aportesTotal = aportes.total || 0;
+  var aporteProp = Math.min(cobrado, aportesTotal);
+  var neto = Math.max(0, cobrado - aporteProp);
+  var ofrenda = Math.round(neto * 0.1);
+  var base = neto - ofrenda;
+  var emp = Math.round(base * r.empresa / 100);
+  var per = Math.round(base * r.personal / 100);
+  var aho = base - emp - per;
+
+  var repartoHtml = cobrado > 0 ? (
+    '<details class="det"><summary>Ver reparto de lo cobrado</summary><div class="reparto-box">'+
+    '<div class="reparto-barra">'+
+    '<div style="width:'+r.empresa+'%;background:#2563eb"></div>'+
+    '<div style="width:'+r.personal+'%;background:#16a34a"></div>'+
+    '<div style="width:'+r.ahorro+'%;background:#b45309"></div>'+
+    '</div>'+
+    '<div class="reparto-row"><span style="color:var(--blue)">■ Empresa ('+r.empresa+'%)</span><span>'+fmt(emp)+'</span></div>'+
+    '<div class="reparto-row"><span style="color:var(--green)">■ Personal ('+r.personal+'%)</span><span>'+fmt(per)+'</span></div>'+
+    '<div class="reparto-row"><span style="color:var(--gold)">■ Ahorro ('+r.ahorro+'%)</span><span>'+fmt(aho)+'</span></div>'+
+    '<div class="reparto-row"><span>Ofrenda (10%)</span><span>'+fmt(ofrenda)+'</span></div>'+
+    '<div class="reparto-row"><span>Aportes (se descuentan de las primeras cuotas)</span><span>'+fmt(aporteProp)+'</span></div>'+
+    '<div class="reparto-row total"><span>Cobrado</span><span>'+fmt(cobrado)+'</span></div>'+
+    '</div></details>'
+  ) : '';
+
+  var cuotasHtml = (t.cuotas||[]).map(function(c){
+    return '<div class="cuota-item">'+
+      '<div><div style="font-size:12px;font-weight:600">Cuota '+c.num+'/'+t.cuotas.length+' — '+fmt(c.monto)+'</div>'+
+      '<div style="font-size:11px;color:var(--t2)">'+fmtF(c.fechaProg)+'</div></div>'+
+      (c.pagado
+        ? '<div style="display:flex;gap:6px;align-items:center"><span class="badge verde">✓ Cobrada</span>'+
+            (c.repartida
+              ? '<button class="btn" style="font-size:11px;padding:3px 8px" onclick="deshacerReparto('+t.id+','+c.num+')">✓ Repartida ↩</button>'
+              : '<button class="btn" style="font-size:11px;padding:3px 10px;background:var(--blue);color:#fff;border:none" onclick="repartirCuota('+t.id+','+c.num+')">Repartir</button>')+
+          '</div>'
+        : '<button class="btn" style="font-size:11px;padding:3px 10px;background:var(--green);color:#fff;border:none" onclick="cobrarCuota('+t.id+','+c.num+')">Cobrar</button>'
+      )+
+    '</div>';
+  }).join('');
+
+  return '<div class="work-card">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+      '<div>'+
+        '<div class="work-title">'+t.cliente+'</div>'+
+        '<div class="work-sub">'+t.tipo+(t.exp?' · Exp: '+t.exp:'')+'</div>'+
+      '</div>'+
+      '<div style="text-align:right">'+
+        '<div style="font-size:15px;font-weight:700">'+fmt(total)+'</div>'+
+        '<span class="badge '+(pct>=100?'verde':pct>0?'naranja':'rojo')+'">'+pct+'% cobrado</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="work-progress"><div class="work-progress-bar" style="width:'+pct+'%"></div></div>'+
+    '<div style="font-size:12px;color:var(--t2);margin-bottom:6px">Cobrado <strong>'+fmt(cobrado)+'</strong> · Falta <strong>'+fmt(Math.max(0,total-cobrado))+'</strong></div>'+
+    (t.aportes && t.aportes.total > 0 ?
+      '<div style="background:var(--s1);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px">'+
+        '<div style="font-weight:600;margin-bottom:4px;color:var(--t2)">APORTES</div>'+
+        (t.aportes.items||[]).map(function(a){
+          return '<div style="display:flex;justify-content:space-between"><span>'+a.desc+'</span><span style="font-weight:600">'+fmt(a.monto)+'</span></div>';
+        }).join('')+
+        '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--s2);margin-top:4px;padding-top:4px;font-weight:700">'+
+          '<span>Total aportes</span>'+
+          '<span style="color:'+(t.aportes.pagado?'var(--green)':'var(--amber)')+'">'+fmt(t.aportes.total)+(t.aportes.pagado?' ✓':' ⚠')+'</span>'+
+        '</div>'+
+        '<div style="margin-top:6px">'+
+          (t.aportes.pagado
+            ? '<button class="btn mini" onclick="deshacerAportes('+t.id+')">✓ Pagados ↩</button>'
+            : (cobrado>0 ? '<button class="btn pri mini" onclick="pagarAportes('+t.id+')">Pagar aportes</button>' : ''))+
+        '</div>'+
+      '</div>' : '')+
+    repartoHtml+
+    '<div style="margin-top:10px">'+cuotasHtml+'</div>'+
+    '<div class="work-actions">'+
+      '<button class="btn" style="font-size:12px" onclick="abrirModalTrabajo('+t.id+')">✎ Editar</button>'+
+    '</div>'+
+  '</div>';
+}
+
+// ── COBRAR CUOTA ─────────────────────────────────────────────────
+function cobrarCuota(trabId, numCuota) {
+  var t = DB.trabajos.find(function(x){return x.id===trabId;});
+  if (!t) return;
+  var c = (t.cuotas||[]).find(function(x){return x.num===numCuota;});
+  if (!c) return;
+
+  // Preguntar en qué cuenta se cobró
+  var ultCta = localStorage.getItem('fw_cuenta_cobro');
+  var cuentasOpts = DB.cuentas.filter(function(ct){return ct.uso!=='tarjeta';})
+    .map(function(ct){return '<option value="'+ct.id+'"'+(ct.id===ultCta?' selected':'')+'>'+ct.nombre+'</option>';}).join('');
+
+  document.getElementById('confirm-titulo').textContent = 'Cobrar cuota '+numCuota+'/'+t.cuotas.length;
+  document.getElementById('confirm-msg').innerHTML =
+    '<div style="margin-bottom:8px">Monto: <strong>'+fmt(c.monto)+'</strong></div>'+
+    '<div class="form-row"><label>¿En qué cuenta lo recibís?</label>'+
+    '<select id="cobro-cuenta">'+cuentasOpts+'</select></div>'+
+    '<div class="form-row"><label>Fecha de cobro</label>'+
+    '<input id="cobro-fecha" type="date" value="'+hoyStr()+'"></div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="cobro-repartir" checked style="width:auto"> Repartir esta cuota ahora (Personal y Ahorro)</label>';
+  document.getElementById('confirm-ok').textContent = 'Confirmar cobro';
+  document.getElementById('confirm-ok').onclick = function(){
+    var cuenta = document.getElementById('cobro-cuenta').value;
+    var fecha = document.getElementById('cobro-fecha').value || hoyStr();
+    var repartirAhora = document.getElementById('cobro-repartir').checked;
+    localStorage.setItem('fw_cuenta_cobro', cuenta);
+    var movId = uid();
+    DB.movimientos.push({
+      id: movId, tipo:'ingreso',
+      desc: t.tipo+' '+t.cliente+' (cuota '+numCuota+'/'+t.cuotas.length+')',
+      monto: c.monto, fecha: fecha, cat: t.tipo, cuenta: cuenta,
+      notas:'', trabajoId: trabId, cuotaNum: numCuota
+    });
+    c.pagado = true; c.movId = movId; c.fechaCobro = fecha; c.cuenta = cuenta;
+    saveDB(); cerrarModal('modal-confirm'); renderTrabajos(); renderInicio();
+    toast('Cuota cobrada ✓');
+    if (repartirAhora) setTimeout(function(){ repartirCuota(trabId, numCuota); }, 250);
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+// ── REPARTIR CUOTA ───────────────────────────────────────────────
+function calcRepartoCuota(t, c) {
+  var r = DB.config.reparto;
+  var total = t.total || 0;
+  var aportesTotal = (t.aportes && t.aportes.total) || 0;
+  // Los aportes se descuentan enteros de las primeras cuotas cobradas
+  var antes = (t.cuotas||[]).filter(function(x){return x.pagado && x.num < c.num;}).reduce(function(a,x){return a+x.monto;},0);
+  var aporteProp = Math.max(0, Math.min(aportesTotal, antes + c.monto) - Math.min(aportesTotal, antes));
+  var neto = Math.max(0, c.monto - aporteProp);
+  var ofrenda = Math.round(neto * 0.1);
+  var base = neto - ofrenda;
+  var emp = Math.round(base * r.empresa / 100);
+  var per = Math.round(base * r.personal / 100);
+  var aho = base - emp - per;
+  return {aporteProp:aporteProp, ofrenda:ofrenda, emp:emp, per:per, aho:aho};
+}
+
+function repartirCuota(trabId, numCuota) {
+  var t = DB.trabajos.find(function(x){return x.id===trabId;});
+  if (!t) return;
+  var c = (t.cuotas||[]).find(function(x){return x.num===numCuota;});
+  if (!c) return;
+  var rp = calcRepartoCuota(t, c);
+  var ctas = DB.cuentas.filter(function(ct){return ct.uso!=='tarjeta';});
+  function opts(sel){ return ctas.map(function(ct){return '<option value="'+ct.id+'"'+(ct.id===sel?' selected':'')+'>'+ct.nombre+'</option>';}).join(''); }
+  var origen = c.cuenta || 'c1';
+  var destPer = (DB.cuentas.find(function(x){return x.id==='c2';})) ? 'c2' : origen;
+  var destAho = (DB.cuentas.find(function(x){return x.id==='c4';})) ? 'c4' : origen;
+  var destEmp = origen;  // por defecto la Empresa se queda donde entró; si entró en otra cuenta, elegí Banco Santa Fe
+
+  document.getElementById('confirm-titulo').textContent = 'Repartir cuota '+numCuota+' — '+t.cliente;
+  document.getElementById('confirm-msg').innerHTML =
+    '<div style="font-size:12px;color:var(--t2);margin-bottom:8px">Cobrado: <strong>'+fmt(c.monto)+'</strong> · Ofrenda '+fmt(rp.ofrenda)+' y Aportes '+fmt(rp.aporteProp)+' quedan en la cuenta de origen</div>'+
+    '<div class="form-row"><label>Cuenta de origen (donde entró la plata)</label><select id="rep-orig">'+opts(origen)+'</select></div>'+
+    '<div class="form-row"><label>Empresa '+fmt(rp.emp)+' → va a</label><select id="rep-emp">'+opts(destEmp)+'</select></div>'+
+    '<div class="form-row"><label>Personal '+fmt(rp.per)+' → va a</label><select id="rep-per">'+opts(destPer)+'</select></div>'+
+    '<div class="form-row"><label>Ahorro '+fmt(rp.aho)+' → va a</label><select id="rep-aho">'+opts(destAho)+'</select></div>'+
+    '<div class="form-row"><label>Fecha</label><input id="rep-fecha" type="date" value="'+(c.fechaCobro||hoyStr())+'"></div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" id="rep-solomarcar" style="width:auto"> Ya lo transferí antes: solo marcar como repartida (no crea movimientos)</label>';
+  var btnOk = document.getElementById('confirm-ok');
+  btnOk.textContent = 'Repartir';
+  btnOk.onclick = null;
+  btnOk.onclick = function(){
+    var solo = document.getElementById('rep-solomarcar').checked;
+    var orig = document.getElementById('rep-orig').value;
+    var dPer = document.getElementById('rep-per').value;
+    var dAho = document.getElementById('rep-aho').value;
+    var dEmp = document.getElementById('rep-emp').value;
+    var fecha = document.getElementById('rep-fecha').value || hoyStr();
+    var ids = [];
+    if (!solo) {
+      if (rp.emp > 0 && dEmp !== orig) {
+        var id0 = uid()+2;
+        DB.movimientos.push({id:id0, tipo:'transferencia', desc:'Empresa — '+t.cliente+' (cuota '+numCuota+')', monto:rp.emp, fecha:fecha, cuentaOrig:orig, cuentaDest:dEmp, notas:'', trabajoId:trabId, cuotaNum:numCuota, reparto:true, bancoOk:false});
+        ids.push(id0);
+      }
+      if (rp.per > 0 && dPer !== orig) {
+        var id1 = uid();
+        DB.movimientos.push({id:id1, tipo:'transferencia', desc:'Personal — '+t.cliente+' (cuota '+numCuota+')', monto:rp.per, fecha:fecha, cuentaOrig:orig, cuentaDest:dPer, notas:'', trabajoId:trabId, cuotaNum:numCuota, reparto:true, bancoOk:false});
+        ids.push(id1);
+      }
+      if (rp.aho > 0 && dAho !== orig) {
+        var id2 = uid()+1;
+        DB.movimientos.push({id:id2, tipo:'transferencia', desc:'Ahorro — '+t.cliente+' (cuota '+numCuota+')', monto:rp.aho, fecha:fecha, cuentaOrig:orig, cuentaDest:dAho, notas:'', trabajoId:trabId, cuotaNum:numCuota, reparto:true, bancoOk:false});
+        ids.push(id2);
+      }
+    }
+    c.repartida = true; c.repartoIds = ids;
+    saveDB(); cerrarModal('modal-confirm'); renderTrabajos(); renderInicio();
+    toast(solo ? 'Marcada como repartida ✓' : 'Repartido: '+ids.length+' transferencia(s) creadas ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function deshacerReparto(trabId, numCuota) {
+  var t = DB.trabajos.find(function(x){return x.id===trabId;});
+  if (!t) return;
+  var c = (t.cuotas||[]).find(function(x){return x.num===numCuota;});
+  if (!c) return;
+  var n = (c.repartoIds||[]).length;
+  document.getElementById('confirm-titulo').textContent = 'Deshacer reparto';
+  document.getElementById('confirm-msg').innerHTML = n
+    ? 'Se van a borrar las '+n+' transferencia(s) creadas por este reparto y la cuota vuelve a quedar sin repartir.'
+    : 'Esta cuota estaba marcada como repartida sin movimientos. Vuelve a quedar sin repartir.';
+  var btnOk = document.getElementById('confirm-ok');
+  btnOk.textContent = 'Deshacer';
+  btnOk.onclick = null;
+  btnOk.onclick = function(){
+    var ids = (c.repartoIds||[]).map(String);
+    marcarBorrados('movimientos', function(m){ return ids.indexOf(String(m.id))!==-1; });
+    c.repartida = false; c.repartoIds = [];
+    saveDB(); cerrarModal('modal-confirm'); renderTrabajos(); renderInicio();
+    toast('Reparto deshecho ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+// ── MODAL TRABAJO ─────────────────────────────────────────────────
+function abrirModalTrabajo(id) {
+  editTrabId = id;
+  cuotasModalTrab = [];
+  var t = id ? DB.trabajos.find(function(x){return x.id===id;}) : null;
+  document.getElementById('mt-titulo').textContent = t ? 'Editar trabajo' : 'Nuevo trabajo';
+  document.getElementById('mt-btn-elim').style.display = t ? 'block' : 'none';
+  document.getElementById('mt-cliente').value = t ? t.cliente : '';
+  document.getElementById('mt-tipo').value = t ? t.tipo : 'REP';
+  document.getElementById('mt-exp').value = t ? (t.exp||'') : '';
+  document.getElementById('mt-total').value = t ? t.total : '';
+  document.getElementById('mt-fecha').value = t ? t.fecha : hoyStr();
+  document.getElementById('mt-colegio').value = t && t.aportes && t.aportes.items ? (t.aportes.items.find(function(a){return a.id==='colegio';})||{monto:0}).monto||'' : '';
+  document.getElementById('mt-caja').value = t && t.aportes && t.aportes.items ? (t.aportes.items.find(function(a){return a.id==='caja';})||{monto:0}).monto||'' : '';
+  document.getElementById('mt-notas').value = t ? (t.notas||'') : '';
+  cuotasModalTrab = t ? JSON.parse(JSON.stringify(t.cuotas||[])) : [];
+  recalcTrabajo();
+  renderCuotasModal();
+  document.getElementById('modal-trabajo').classList.add('show');
+}
+
+function recalcTrabajo() {
+  var total = parseFloat(document.getElementById('mt-total').value)||0;
+  var colegio = parseFloat(document.getElementById('mt-colegio').value)||0;
+  var caja = parseFloat(document.getElementById('mt-caja').value)||0;
+  var aportes = colegio + caja;
+  var neto = Math.max(0, total - aportes);
+  var ofrenda = Math.round(neto * 0.1);
+  var base = neto - ofrenda;
+  var r = DB.config.reparto;
+  var emp = Math.round(base * r.empresa / 100);
+  var per = Math.round(base * r.personal / 100);
+  var aho = base - emp - per;
+  var box = document.getElementById('mt-reparto');
+  if (total > 0) {
+    box.style.display = 'block';
+    box.innerHTML =
+      '<div class="reparto-row"><span>Honorario total</span><span>'+fmt(total)+'</span></div>'+
+      '<div class="reparto-row"><span>− Aportes (Colegio+Caja)</span><span>'+fmt(aportes)+'</span></div>'+
+      '<div class="reparto-row"><span>− Ofrenda (10%)</span><span>'+fmt(ofrenda)+'</span></div>'+
+      '<div class="reparto-row total"><span>Base distribuible</span><span>'+fmt(base)+'</span></div>'+
+      '<div class="reparto-row"><span style="color:var(--blue)">Empresa ('+r.empresa+'%)</span><span>'+fmt(emp)+'</span></div>'+
+      '<div class="reparto-row"><span style="color:var(--green)">Personal ('+r.personal+'%)</span><span>'+fmt(per)+'</span></div>'+
+      '<div class="reparto-row"><span style="color:var(--gold)">Ahorro ('+r.ahorro+'%)</span><span>'+fmt(aho)+'</span></div>';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function renderCuotasModal() {
+  var el = document.getElementById('mt-cuotas-lista');
+  if (!cuotasModalTrab.length) { el.innerHTML = '<div style="font-size:12px;color:var(--t2);margin-bottom:8px">Sin cuotas — el trabajo se cobra en una sola vez</div>'; return; }
+  el.innerHTML = cuotasModalTrab.map(function(c,i){
+    return '<div class="cuota-item">'+
+      '<div style="font-size:12px">Cuota '+(i+1)+': <input type="number" value="'+c.monto+'" style="width:100px;padding:3px 6px;border:1px solid var(--s2);border-radius:6px;font-size:12px" onchange="cuotasModalTrab['+i+'].monto=parseFloat(this.value)||0"> · <input type="date" value="'+(c.fechaProg||hoyStr())+'" style="padding:3px 6px;border:1px solid var(--s2);border-radius:6px;font-size:12px" onchange="cuotasModalTrab['+i+'].fechaProg=this.value"></div>'+
+      (c.pagado ? '<span class="badge verde">Cobrada</span>' : '<button class="btn" style="font-size:11px;padding:2px 8px;color:var(--red)" onclick="quitarCuotaModal('+i+')">✕</button>')+
+    '</div>';
+  }).join('');
+}
+
+function agregarCuotaTrabajo() {
+  var total = parseFloat(document.getElementById('mt-total').value)||0;
+  var n = cuotasModalTrab.length + 1;
+  var monto = cuotasModalTrab.length ? cuotasModalTrab[0].monto : Math.round(total/2);
+  var d = new Date(); d.setMonth(d.getMonth()+cuotasModalTrab.length);
+  cuotasModalTrab.push({num:n, monto:monto, fechaProg:d.toISOString().slice(0,10), pagado:false, movId:null});
+  renderCuotasModal();
+}
+
+function quitarCuotaModal(i) {
+  cuotasModalTrab.splice(i,1);
+  cuotasModalTrab.forEach(function(c,j){ c.num = j+1; });
+  renderCuotasModal();
+}
+
+function guardarTrabajo() {
+  var cliente = document.getElementById('mt-cliente').value.trim();
+  if (!cliente) { toast('Ingresá el cliente'); return; }
+  var total = parseFloat(document.getElementById('mt-total').value)||0;
+  var colegio = parseFloat(document.getElementById('mt-colegio').value)||0;
+  var caja = parseFloat(document.getElementById('mt-caja').value)||0;
+  var cuotas = cuotasModalTrab.length ? cuotasModalTrab : [{num:1, monto:total, fechaProg:document.getElementById('mt-fecha').value||hoyStr(), pagado:false, movId:null}];
+
+  var t = {
+    id: editTrabId || uid(),
+    cliente: cliente,
+    tipo: document.getElementById('mt-tipo').value,
+    exp: document.getElementById('mt-exp').value.trim(),
+    total: total,
+    fecha: document.getElementById('mt-fecha').value || hoyStr(),
+    notas: document.getElementById('mt-notas').value.trim(),
+    estado: 'activo',
+    aportes: {
+      items: [
+        {id:'colegio', desc:'Aporte Colegio', monto:colegio},
+        {id:'caja', desc:'Aporte Caja', monto:caja}
+      ].filter(function(a){return a.monto>0;}),
+      total: colegio+caja,
+      pagado: editTrabId ? !!((DB.trabajos.find(function(x){return x.id===editTrabId;})||{aportes:{}}).aportes||{}).pagado : false,
+      movIds: editTrabId ? (((DB.trabajos.find(function(x){return x.id===editTrabId;})||{aportes:{}}).aportes||{}).movIds||[]) : []
+    },
+    cuotas: cuotas
+  };
+
+  if (editTrabId) {
+    var idx = DB.trabajos.findIndex(function(x){return x.id===editTrabId;});
+    if (idx>=0) { t.estado = DB.trabajos[idx].estado; DB.trabajos[idx] = t; }
+  } else {
+    DB.trabajos.push(t);
+    // Crear entrada de ofrenda (en 0 hasta que se cobre)
+    DB.ofrenda.push({trabajoId:t.id, base:0, monto:0, pagado:false, movId:null});
+  }
+  saveDB(); cerrarModal('modal-trabajo'); renderTrabajos();
+  toast(editTrabId ? 'Trabajo actualizado' : 'Trabajo creado');
+}
+
+function eliminarTrabajo() {
+  confirmar('¿Eliminar trabajo?', 'Se borran también sus movimientos y ofrenda.', 'Eliminar', function(){
+    marcarBorrados('movimientos', function(m){return m.trabajoId===editTrabId;});
+    DB.ofrenda = DB.ofrenda.filter(function(o){return o.trabajoId!==editTrabId;});
+    marcarBorrados('trabajos', function(t){return t.id===editTrabId;});
+    saveDB(); cerrarModal('modal-trabajo'); renderTrabajos(); renderInicio();
+    toast('Trabajo eliminado');
+  });
+}
+
+function setFiltroTrab(f, el) {
+  filtroTrab = f;
+  document.querySelectorAll('#trabajos .toggle button').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  renderTrabajos();
+}
+
+// ── RENDER MOVIMIENTOS ────────────────────────────────────────────
+function renderMovs() {
+  // Cuotas tarjeta pendientes este mes
+  var mk = mesKey();
+  var cuotasPend = [];
+  DB.gastosTarjeta.forEach(function(g){
+    g.cuotas.forEach(function(c,ci){
+      if (!c.pagado && c.fechaVenc && c.fechaVenc.startsWith(mk)) cuotasPend.push({g:g,c:c,ci:ci});
+    });
+  });
+  var sec = document.getElementById('cuotas-tarjeta-section');
+  if (cuotasPend.length) {
+    sec.style.display = 'block';
+    document.getElementById('lista-cuotas-mes').innerHTML = cuotasPend.map(function(p){
+      return '<div class="cuota-item">'+
+        '<div><div style="font-size:13px;font-weight:600">'+p.g.desc+'</div>'+
+        '<div style="font-size:11px;color:var(--t2)">Cuota '+p.c.num+'/'+p.g.cuotas.length+' — vence '+fmtF(p.c.fechaVenc)+'</div></div>'+
+        '<div style="display:flex;align-items:center;gap:8px">'+
+        '<span style="font-weight:700">'+fmt(p.c.monto)+'</span>'+
+        '<button class="btn green" style="font-size:11px;padding:3px 9px" onclick="pagarCuotaTarjeta(\''+p.g.id+'\','+p.ci+')">Pagar</button>'+
+        '</div></div>';
+    }).join('');
+  } else { sec.style.display='none'; }
+
+  // Buscador (en todas las fechas) y filtro por cuenta
+  var q = (document.getElementById('mov-buscar').value||'').trim().toLowerCase();
+  var selc = document.getElementById('mov-cuenta');
+  var ctasB = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';});
+  if (selc.options.length-1 !== ctasB.length) {
+    var prev = selc.value;
+    selc.innerHTML = '<option value="">Todas las cuentas</option>'+ctasB.map(function(c){return '<option value="'+c.id+'">'+c.nombre+'</option>';}).join('');
+    selc.value = prev;
+  }
+  var cf = selc.value;
+  var base = (q ? DB.movimientos.slice() : movsDelMes()).sort(function(a,b){return b.fecha.localeCompare(a.fecha)||b.id-a.id;});
+  var filtrados = base.filter(function(m){
+    if (filtroMov==='ingreso' && m.tipo!=='ingreso') return false;
+    if (filtroMov==='egreso' && m.tipo!=='egreso') return false;
+    if (filtroMov==='Transferencia' && m.tipo!=='transferencia') return false;
+    if (cf && !(m.cuenta===cf || m.cuentaOrig===cf || m.cuentaDest===cf)) return false;
+    if (q) {
+      var txt = [m.desc, m.cat||'', m.monto, ctaNombre(m.cuenta), ctaNombre(m.cuentaOrig), ctaNombre(m.cuentaDest), fmtF(m.fecha)].join(' ').toLowerCase();
+      if (txt.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  var el = document.getElementById('lista-movs');
+  if (!filtrados.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>'+(q?'Sin resultados':'Sin movimientos este mes')+'</div>'; return; }
+  el.innerHTML = (q ? '<div style="font-size:11px;color:var(--t2);padding:4px 0">'+filtrados.length+' resultado(s) en todas las fechas</div>' : '')+
+    filtrados.map(function(m){ return movHtml(m); }).join('');
+}
+
+function movHtml(m) {
+  var cta = m.tipo==='transferencia'
+    ? ctaNombre(m.cuentaOrig)+' → '+ctaNombre(m.cuentaDest)
+    : ctaNombre(m.cuenta);
+  var val = m.tipo==='transferencia' ? fmt(m.monto) : (m.tipo==='ingreso'?'+':'-')+fmt(m.monto);
+  var cls = m.tipo==='ingreso'?'ing':m.tipo==='egreso'?'egr':'';
+  return '<div class="mov-item">'+
+    '<div class="mov-l">'+
+      '<div class="mov-desc">'+m.desc+'</div>'+
+      '<div class="mov-meta">'+fmtF(m.fecha)+(m.cat?' · '+m.cat:'')+(cta?' · '+cta:'')+'</div>'+
+    '</div>'+
+    '<div style="display:flex;align-items:center;gap:6px">'+
+      '<span class="mov-val '+cls+'">'+val+'</span>'+
+      '<button onclick="editarMov('+m.id+')" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--t2)">✎</button>'+
+      '<button onclick="eliminarMov('+m.id+')" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--t2)">🗑</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function editarMov(id) {
+  var m = DB.movimientos.find(function(x){return x.id===id;});
+  if (!m) return;
+  var ctasOpts = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';})
+    .map(function(c){return '<option value="'+c.id+'"'+(m.cuenta===c.id?' selected':'')+'>'+c.nombre+'</option>';}).join('');
+  var cats = m.tipo==='ingreso' ? CATS_ING : CATS_EGR;
+  var catsOpts = cats.map(function(c){return '<option'+(m.cat===c?' selected':'')+'>'+c+'</option>';}).join('');
+  document.getElementById('confirm-titulo').textContent = 'Editar movimiento';
+  document.getElementById('confirm-msg').innerHTML =
+    '<div class="form-row"><label>Descripción</label><input id="edit-desc" value="'+m.desc+'" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px"></div>'+
+    '<div class="form-row"><label>Monto ($)</label><input id="edit-monto" type="number" value="'+m.monto+'" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px"></div>'+
+    '<div class="form-row"><label>Fecha</label><input id="edit-fecha" type="date" value="'+m.fecha+'" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px"></div>'+
+    '<div class="form-row"><label>Categoría</label><select id="edit-cat" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px">'+catsOpts+'</select></div>'+
+    '<div class="form-row"><label>Cuenta</label><select id="edit-cuenta" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px">'+ctasOpts+'</select></div>';
+  document.getElementById('confirm-ok').textContent = 'Guardar';
+  document.getElementById('confirm-ok').onclick = function(){
+    m.desc   = document.getElementById('edit-desc').value.trim() || m.desc;
+    m.monto  = parseFloat(document.getElementById('edit-monto').value)||m.monto;
+    m.fecha  = document.getElementById('edit-fecha').value || m.fecha;
+    m.cat    = document.getElementById('edit-cat').value;
+    m.cuenta = document.getElementById('edit-cuenta').value;
+    saveDB(); cerrarModal('modal-confirm'); refrescar(); renderInicio();
+    toast('Movimiento actualizado ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function ctaNombre(cid) {
+  var c = DB.cuentas.find(function(x){return x.id===cid;});
+  return c ? c.nombre : '';
+}
+
+function eliminarMov(id) {
+  confirmar('¿Eliminar movimiento?','Esta acción no se puede deshacer.','Eliminar',function(){
+    marcarBorrados('movimientos', function(m){return m.id===id;});
+    saveDB(); refrescar(); renderInicio(); toast('Movimiento eliminado');
+  });
+}
+
+function setFiltroMov(f, el) {
+  filtroMov = f;
+  document.querySelectorAll('#movs .filtro-btn').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  renderMovs();
+}
+
+// ── CARGAR MOVIMIENTO ─────────────────────────────────────────────
+function setTipoMov(t, el) {
+  tipoMovActual = t;
+  document.querySelectorAll('#nuevo .toggle button').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('nm-campos-normal').style.display   = (t==='ingreso'||t==='egreso') ? 'block' : 'none';
+  document.getElementById('nm-campos-transfer').style.display = t==='transferencia' ? 'block' : 'none';
+  document.getElementById('nm-campos-tarjeta').style.display  = t==='tarjeta' ? 'block' : 'none';
+  var cat = document.getElementById('nm-cat');
+  cat.innerHTML = (t==='ingreso' ? CATS_ING : CATS_EGR).map(function(c){return '<option>'+c+'</option>';}).join('');
+}
+
+function initNuevoMov() {
+  tipoMovActual = 'ingreso';
+  document.querySelectorAll('#nuevo .toggle button').forEach(function(b,i){b.classList.toggle('active',i===0);});
+  document.getElementById('nm-campos-normal').style.display = 'block';
+  document.getElementById('nm-campos-transfer').style.display = 'none';
+  document.getElementById('nm-campos-tarjeta').style.display = 'none';
+  document.getElementById('nm-fecha').value = hoyStr();
+  document.getElementById('nm-desc').value = '';
+  document.getElementById('nm-monto').value = '';
+  document.getElementById('nm-notas').value = '';
+  document.getElementById('nm-cuotas').value = '';
+  document.getElementById('nm-cuotas-preview').textContent = '';
+  var d = new Date(); d.setMonth(d.getMonth()+1);
+  document.getElementById('nm-venc').value = d.toISOString().slice(0,10);
+  var cat = document.getElementById('nm-cat');
+  cat.innerHTML = CATS_ING.map(function(c){return '<option>'+c+'</option>';}).join('');
+  var catTar = document.getElementById('nm-cat-tar');
+  catTar.innerHTML = CATS_TAR.map(function(c){return '<option>'+c+'</option>';}).join('');
+  var ctasOpts = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';})
+    .map(function(c){return '<option value="'+c.id+'">'+c.nombre+'</option>';}).join('');
+  document.getElementById('nm-cuenta').innerHTML = ctasOpts;
+  document.getElementById('nm-origen').innerHTML = ctasOpts;
+  document.getElementById('nm-destino').innerHTML = ctasOpts;
+  if (DB.cuentas.filter(function(c){return c.uso!=='tarjeta';}).length>1)
+    document.getElementById('nm-destino').selectedIndex = 1;
+}
+
+function actualizarPreview() {
+  var monto = parseFloat(document.getElementById('nm-monto').value)||0;
+  var cant = parseInt(document.getElementById('nm-cuotas').value)||0;
+  var venc = document.getElementById('nm-venc').value;
+  var prev = document.getElementById('nm-cuotas-preview');
+  if (!cant || !monto || !venc) { prev.textContent=''; return; }
+  var cuotaMonto = Math.round(monto/cant);
+  var lines = [];
+  for (var i=0; i<Math.min(cant,3); i++) {
+    var d = new Date(venc+'T12:00:00'); d.setMonth(d.getMonth()+i);
+    lines.push('Cuota '+(i+1)+'/'+cant+': '+fmt(cuotaMonto)+' — '+d.toLocaleDateString('es-AR',{month:'short',year:'numeric'}));
+  }
+  if (cant>3) lines.push('... y '+(cant-3)+' más');
+  prev.innerHTML = lines.join('<br>');
+}
+
+function guardarMovimiento() {
+  var monto = parseFloat(document.getElementById('nm-monto').value)||0;
+  var fecha = document.getElementById('nm-fecha').value || hoyStr();
+  var notas = document.getElementById('nm-notas').value.trim();
+  if (!monto) { toast('Ingresá el monto'); return; }
+
+  if (tipoMovActual === 'transferencia') {
+    var orig = document.getElementById('nm-origen').value;
+    var dest = document.getElementById('nm-destino').value;
+    var desc = document.getElementById('nm-desc').value.trim() || 'Transferencia';
+    if (orig===dest) { toast('Origen y destino deben ser distintos'); return; }
+    DB.movimientos.push({id:uid(), tipo:'transferencia', desc:desc, monto:monto, fecha:fecha, cuentaOrig:orig, cuentaDest:dest, notas:notas});
+    saveDB(); toast('Transferencia registrada ✓');
+
+  } else if (tipoMovActual === 'tarjeta') {
+    var desc = document.getElementById('nm-desc').value.trim();
+    if (!desc) { toast('Ingresá una descripción'); return; }
+    var cant = parseInt(document.getElementById('nm-cuotas').value)||1;
+    var venc = document.getElementById('nm-venc').value;
+    var cat = document.getElementById('nm-cat-tar').value;
+    var cuotaMonto = Math.round(monto/cant);
+    var cuotas = [];
+    for (var i=0; i<cant; i++) {
+      var d = new Date(venc+'T12:00:00'); d.setMonth(d.getMonth()+i);
+      cuotas.push({num:i+1, monto:cuotaMonto, fechaVenc:d.toISOString().slice(0,10), pagado:false, movId:null});
+    }
+    DB.gastosTarjeta.push({id:uid(), desc:desc, montoTotal:monto, fecha:fecha, cat:cat, cuotas:cuotas, notas:notas});
+    saveDB(); toast('Compra en '+cant+' cuotas registrada ✓');
+
+  } else {
+    var desc = document.getElementById('nm-desc').value.trim();
+    var cat = document.getElementById('nm-cat').value;
+    var cuenta = document.getElementById('nm-cuenta').value;
+    if (!desc) { toast('Ingresá una descripción'); return; }
+    DB.movimientos.push({id:uid(), tipo:tipoMovActual, desc:desc, monto:monto, fecha:fecha, cat:cat, cuenta:cuenta, notas:notas, trabajoId:null});
+    saveDB(); toast('Movimiento guardado ✓');
+  }
+
+  initNuevoMov();
+  renderInicio();
+}
+
+// ── OFRENDA ──────────────────────────────────────────────────────
+var verTodasOfr = false;
+function toggleOfrTodas() { verTodasOfr = !verTodasOfr; renderOfrenda(); }
+
+function cobradoDe(t) { return (t.cuotas||[]).filter(function(c){return c.pagado;}).reduce(function(s,c){return s+c.monto;},0); }
+function aportePropDe(t) {
+  var ap = (t.aportes && t.aportes.total) || 0;
+  return Math.min(cobradoDe(t), ap);
+}
+function ofrDado(o) {
+  var s = 0;
+  DB.movimientos.forEach(function(m){
+    if (m.cat==='Ofrenda' && m.tipo==='egreso' && String(m.trabajoId)===String(o.trabajoId)) s += m.monto;
+  });
+  return s + (o.dadoManual||0);
+}
+function ofrPendiente(o) { return Math.max(0, (o.monto||0) - ofrDado(o)); }
+
+function recalcOfrendas() {
+  DB.trabajos.forEach(function(t){
+    var cobrado = cobradoDe(t);
+    if (cobrado === 0) return;
+    var neto = Math.max(0, cobrado - aportePropDe(t));
+    var ofrMonto = Math.round(neto * 0.1);
+    var entry = DB.ofrenda.find(function(o){return String(o.trabajoId)===String(t.id);});
+    if (!entry) { DB.ofrenda.push({trabajoId:t.id, base:neto, monto:ofrMonto, pagado:false, movId:null, fechaTrabajo:t.fecha}); return; }
+    // ofrendas viejas marcadas como dadas sin movimiento: se respetan
+    if (entry.pagado && entry.dadoManual===undefined && ofrDado(entry)<=0) entry.dadoManual = entry.monto;
+    entry.base = neto; entry.monto = ofrMonto;
+    entry.pagado = ofrMonto > 0 && ofrPendiente(entry) <= 0.5;
+  });
+}
+
+function pendientesBanco() { return DB.movimientos.filter(function(m){ return m.reparto && !m.bancoOk; }); }
+function aportesPendientes() {
+  return DB.trabajos.filter(function(t){ return t.aportes && t.aportes.total>0 && !t.aportes.pagado && cobradoDe(t)>0; });
+}
+function ofrendasPendientes() {
+  recalcOfrendas();
+  return DB.ofrenda.filter(function(o){
+    return o.monto>0 && ofrPendiente(o)>0.5 && DB.trabajos.some(function(t){return String(t.id)===String(o.trabajoId);});
+  });
+}
+function actualizarBadge() {
+  var el = document.getElementById('pend-n'); if (!el) return;
+  var n = pendientesBanco().length + aportesPendientes().length + ofrendasPendientes().length;
+  el.textContent = n || ''; el.style.display = n ? 'inline-block' : 'none';
+}
+
+function renderBanco() {
+  var el = document.getElementById('lista-banco');
+  var lst = pendientesBanco().sort(function(a,b){return b.fecha.localeCompare(a.fecha)||b.id-a.id;});
+  if (!lst.length) { el.innerHTML = '<div class="empty" style="padding:12px">Nada pendiente en el banco ✓</div>'; el.onclick=null; return; }
+  el.innerHTML = '<div style="font-size:11px;color:var(--t2);padding:2px 0 6px">Ya están en la app. Tildá cada una cuando la hagas en el banco.</div>'+
+    lst.map(function(m){
+      return '<div class="row2"><div><div class="mov-desc">'+m.desc+'</div>'+
+        '<div class="mov-meta">'+ctaNombre(m.cuentaOrig)+' → '+ctaNombre(m.cuentaDest)+' · '+fmtF(m.fecha)+'</div></div>'+
+        '<div style="display:flex;align-items:center;gap:8px"><span class="mov-val">'+fmt(m.monto)+'</span>'+
+        '<button class="btn green mini" data-banco="'+m.id+'">Hecho</button></div></div>';
+    }).join('')+
+    (lst.length>1 ? '<button class="btn full" style="margin-top:8px;font-size:12px" data-banco="todas">Marcar todas como hechas</button>' : '');
+  el.onclick = function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var v = b.getAttribute('data-banco'); if (!v) return;
+    if (v==='todas') pendientesBanco().forEach(function(m){ m.bancoOk = true; });
+    else { var m = DB.movimientos.find(function(x){return String(x.id)===v;}); if (m) m.bancoOk = true; }
+    saveDB(); renderBanco();
+  };
+}
+
+function renderAportes() {
+  var el = document.getElementById('lista-aportes');
+  var lst = aportesPendientes();
+  if (!lst.length) { el.innerHTML = '<div class="card"><div class="empty" style="padding:12px">Sin aportes por pagar ✓</div></div>'; el.onclick=null; return; }
+  el.innerHTML = lst.map(function(t){
+    var col = ((t.aportes.items||[]).find(function(i){return i.id==='colegio';})||{monto:0}).monto;
+    var caja = ((t.aportes.items||[]).find(function(i){return i.id==='caja';})||{monto:0}).monto;
+    return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+      '<div><div style="font-size:13px;font-weight:600">'+t.cliente+' ('+t.tipo+')</div>'+
+      '<div style="font-size:11px;color:var(--t2)">Colegio '+fmt(col)+' · Caja '+fmt(caja)+' · Total '+fmt(t.aportes.total)+'</div></div>'+
+      '<button class="btn pri mini" data-ap="'+t.id+'">Pagar</button></div></div>';
+  }).join('');
+  el.onclick = function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var v = b.getAttribute('data-ap'); if (v) pagarAportes(v);
+  };
+}
+
+function pagarAportes(tid) {
+  var t = DB.trabajos.find(function(x){return String(x.id)===String(tid);});
+  if (!t) return;
+  var col = ((t.aportes.items||[]).find(function(i){return i.id==='colegio';})||{monto:0}).monto;
+  var caja = ((t.aportes.items||[]).find(function(i){return i.id==='caja';})||{monto:0}).monto;
+  var ult = localStorage.getItem('fw_cuenta_aportes') || 'c1';
+  var opts = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';})
+    .map(function(c){return '<option value="'+c.id+'"'+(c.id===ult?' selected':'')+'>'+c.nombre+'</option>';}).join('');
+  document.getElementById('confirm-titulo').textContent = 'Pagar aportes — '+t.cliente;
+  document.getElementById('confirm-msg').innerHTML =
+    '<div class="form-row"><label>Aporte Colegio ($)</label><input id="ap-col" class="inp" type="number" value="'+col+'"></div>'+
+    '<div class="form-row"><label>Aporte Caja ($)</label><input id="ap-caja" class="inp" type="number" value="'+caja+'"></div>'+
+    '<div class="form-row"><label>¿Desde qué cuenta los pagaste?</label><select id="ap-cuenta" class="inp">'+opts+'</select></div>'+
+    '<div class="form-row"><label>Fecha</label><input id="ap-fecha" class="inp" type="date" value="'+hoyStr()+'"></div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" id="ap-solo" style="width:auto"> Ya los pagué y ya está cargado: solo marcar como pagados</label>';
+  var btnOk = document.getElementById('confirm-ok');
+  btnOk.textContent = 'Confirmar'; btnOk.onclick = null;
+  btnOk.onclick = function(){
+    var solo = document.getElementById('ap-solo').checked;
+    var mc = parseFloat(document.getElementById('ap-col').value)||0;
+    var mj = parseFloat(document.getElementById('ap-caja').value)||0;
+    var cuenta = document.getElementById('ap-cuenta').value;
+    var fecha = document.getElementById('ap-fecha').value || hoyStr();
+    var ids = [];
+    if (!solo) {
+      if (mc>0) { var i1=uid(); DB.movimientos.push({id:i1, tipo:'egreso', desc:'Aporte Colegio — '+t.cliente, monto:mc, fecha:fecha, cat:'Aportes', cuenta:cuenta, notas:'', trabajoId:t.id}); ids.push(i1); }
+      if (mj>0) { var i2=uid()+1; DB.movimientos.push({id:i2, tipo:'egreso', desc:'Aporte Caja — '+t.cliente, monto:mj, fecha:fecha, cat:'Aportes', cuenta:cuenta, notas:'', trabajoId:t.id}); ids.push(i2); }
+      localStorage.setItem('fw_cuenta_aportes', cuenta);
+    }
+    t.aportes.pagado = true; t.aportes.movIds = ids;
+    saveDB(); cerrarModal('modal-confirm'); refrescar(); renderInicio();
+    toast(solo ? 'Aportes marcados como pagados ✓' : 'Aportes pagados ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function deshacerAportes(tid) {
+  var t = DB.trabajos.find(function(x){return String(x.id)===String(tid);});
+  if (!t) return;
+  confirmar('¿Deshacer el pago de aportes?', 'Se borran los movimientos de aporte creados desde la app y vuelven a quedar pendientes.', 'Deshacer', function(){
+    var ids = (t.aportes.movIds||[]).map(String);
+    marcarBorrados('movimientos', function(m){ return ids.indexOf(String(m.id))!==-1; });
+    t.aportes.pagado = false; t.aportes.movIds = [];
+    saveDB(); refrescar(); renderInicio(); toast('Pago de aportes deshecho');
+  });
+}
+
+function renderOfrenda() {
+  renderBanco(); renderAportes();
+  recalcOfrendas();
+  var mk = mesKey();
+  var base = DB.ofrenda.filter(function(o){
+    if (!o.monto || o.monto <= 0) return false;
+    var t = DB.trabajos.find(function(x){return String(x.id)===String(o.trabajoId);});
+    return !!t;
+  });
+  var ofrsMes = base.filter(function(o){
+    var t = DB.trabajos.find(function(x){return String(x.id)===String(o.trabajoId);});
+    var delMes = t.fecha && t.fecha.startsWith(mk);
+    return verTodasOfr ? (delMes || ofrPendiente(o) > 0.5) : delMes;
+  });
+  document.getElementById('btn-ofr-todas').textContent = verTodasOfr ? 'Ver solo este mes' : 'Ver también meses anteriores sin dar';
+
+  var total = ofrsMes.reduce(function(s,o){return s+o.monto;},0);
+  var dado  = ofrsMes.reduce(function(s,o){return s+Math.min(o.monto, ofrDado(o));},0);
+  document.getElementById('ofr-total').textContent = fmt(total);
+  document.getElementById('ofr-dado').textContent  = fmt(dado);
+
+  var el = document.getElementById('lista-ofrenda');
+  if (!ofrsMes.length) { el.innerHTML='<div class="card"><div class="empty"><div class="empty-icon">✨</div>Sin ofrendas este mes</div></div>'; return; }
+  el.innerHTML = ofrsMes.map(function(o){
+    var t = DB.trabajos.find(function(x){return String(x.id)===String(o.trabajoId);});
+    var nombre = t.cliente+' ('+t.tipo+')';
+    var pend = ofrPendiente(o);
+    return '<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">'+
+      '<div>'+
+        '<div style="font-size:13px;font-weight:600">'+nombre+'</div>'+
+        '<div style="font-size:11px;color:var(--t2)">Base: '+fmt(o.base)+' → 10% = <strong>'+fmt(o.monto)+'</strong>'+(ofrDado(o)>0&&pend>0.5?' · dado '+fmt(ofrDado(o)):'')+'</div>'+
+        '<div style="font-size:11px;color:var(--t2)">'+(t.fecha?fmtF(t.fecha):'')+'</div>'+
+      '</div>'+
+      (pend <= 0.5
+        ? '<span class="badge verde">✓ Dado</span>'
+        : '<button class="btn green" style="font-size:12px;padding:4px 10px" data-ofr="'+String(o.trabajoId)+'">Dar '+fmt(pend)+'</button>')+
+    '</div>';
+  }).join('');
+  el.onclick = function(e) {
+    var btn = e.target.closest('button'); if (!btn) return;
+    var tid = btn.getAttribute('data-ofr'); if (tid) darOfrenda(tid);
+  };
+}
+
+function darOfrenda(trabId) {
+  var o = DB.ofrenda.find(function(x){return String(x.trabajoId)===String(trabId);});
+  if (!o) return;
+  var pend = ofrPendiente(o);
+  var t = DB.trabajos.find(function(x){return String(x.id)===String(trabId);});
+  var ult = localStorage.getItem('fw_cuenta_ofrenda') || 'c1';
+  var ctasOpts = DB.cuentas.filter(function(c){return c.uso!=='tarjeta';})
+    .map(function(c){return '<option value="'+c.id+'"'+(c.id===ult?' selected':'')+'>'+c.nombre+'</option>';}).join('');
+  document.getElementById('confirm-titulo').textContent = 'Registrar ofrenda — '+(t?t.cliente:'');
+  document.getElementById('confirm-msg').innerHTML =
+    '<div class="form-row"><label>Monto ($)</label><input id="ofr-monto" class="inp" type="number" value="'+pend+'"></div>'+
+    '<div class="form-row"><label>¿De qué cuenta?</label><select id="ofr-cuenta" class="inp">'+ctasOpts+'</select></div>'+
+    '<div class="form-row"><label>Fecha</label><input id="ofr-fecha" class="inp" type="date" value="'+hoyStr()+'"></div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" id="ofr-solo" style="width:auto"> Ya la di antes: solo marcar (no crea movimiento)</label>';
+  var btnOk = document.getElementById('confirm-ok');
+  btnOk.textContent = 'Confirmar'; btnOk.onclick = null;
+  btnOk.onclick = function(){
+    var solo = document.getElementById('ofr-solo').checked;
+    var monto = parseFloat(document.getElementById('ofr-monto').value)||0;
+    var cuenta = document.getElementById('ofr-cuenta').value;
+    var fecha = document.getElementById('ofr-fecha').value || hoyStr();
+    if (monto <= 0) { toast('Poné el monto'); return; }
+    if (solo) { o.dadoManual = (o.dadoManual||0) + monto; }
+    else {
+      var movId = uid();
+      DB.movimientos.push({id:movId, tipo:'egreso', desc:'Ofrenda — '+(t?t.cliente:''), monto:monto, fecha:fecha, cat:'Ofrenda', cuenta:cuenta, notas:'', trabajoId:o.trabajoId});
+      o.movId = movId; localStorage.setItem('fw_cuenta_ofrenda', cuenta);
+    }
+    o.pagado = ofrPendiente(o) <= 0.5;
+    saveDB(); cerrarModal('modal-confirm'); refrescar(); renderInicio();
+    toast(solo ? 'Ofrenda marcada como dada ✓' : 'Ofrenda registrada ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+// ── TARJETA ───────────────────────────────────────────────────────
+function renderTarjeta() {
+  var mk = mesKey();
+  var totalAdeudado=0, totalMes=0;
+  DB.gastosTarjeta.forEach(function(g){
+    g.cuotas.forEach(function(c){
+      if (!c.pagado) {
+        totalAdeudado += c.monto;
+        if (c.fechaVenc && c.fechaVenc.startsWith(mk)) totalMes += c.monto;
+      }
+    });
+  });
+  document.getElementById('tar-total').textContent = fmt(totalAdeudado);
+  document.getElementById('tar-mes').textContent   = fmt(totalMes);
+
+  var el = document.getElementById('lista-tarjeta');
+  if (!DB.gastosTarjeta.length) {
+    el.innerHTML='<div class="card"><div class="empty"><div class="empty-icon">💳</div>Sin compras en cuotas</div></div>';
+    return;
+  }
+  el.innerHTML = DB.gastosTarjeta.map(function(g){
+    var pagadas = g.cuotas.filter(function(c){return c.pagado;}).length;
+    var pendiente = g.cuotas.filter(function(c){return !c.pagado;}).reduce(function(s,c){return s+c.monto;},0);
+    var completo = pagadas===g.cuotas.length;
+    var cuotasHtml = g.cuotas.map(function(c,ci){
+      var esMes = c.fechaVenc && c.fechaVenc.startsWith(mk);
+      return '<div class="cuota-item">'+
+        '<div>'+
+          '<span style="font-size:12px">Cuota '+c.num+'/'+g.cuotas.length+' · '+fmtF(c.fechaVenc)+'</span>'+
+          (esMes&&!c.pagado?'<span class="badge naranja" style="margin-left:6px">Este mes</span>':'')+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:8px">'+
+          '<span style="font-size:12px;font-weight:600">'+fmt(c.monto)+'</span>'+
+          (c.pagado
+            ? '<span class="badge verde">✓</span>'
+            : '<button class="btn green" style="font-size:11px;padding:2px 8px" onclick="pagarCuotaTarjeta(\''+g.id+'\','+ci+')">Pagar</button>'
+          )+
+        '</div>'+
+      '</div>';
+    }).join('');
+    return '<div class="card" style="margin-bottom:10px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">'+
+        '<div><div style="font-weight:700;font-size:14px">'+g.desc+'</div>'+
+        '<div style="font-size:11px;color:var(--t2)">'+g.fecha+' · '+pagadas+'/'+g.cuotas.length+' pagadas</div></div>'+
+        '<div style="text-align:right">'+
+          '<div style="font-weight:700;color:'+(completo?'var(--green)':'var(--red)')+'">'+fmt(g.montoTotal)+'</div>'+
+          '<div style="font-size:11px;color:var(--t2)'+(completo?';color:var(--green)':'')+'">'+
+            (completo?'✓ Completo':'Debe: '+fmt(pendiente))+'</div>'+
+          '<div style="display:flex;gap:4px;margin-top:4px;justify-content:flex-end">'+
+            '<button class="btn" style="font-size:11px;padding:2px 7px" data-gid="'+g.id+'">✎</button>'+
+            '<button class="btn danger" style="font-size:11px;padding:2px 7px" data-del="'+g.id+'">✕</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+cuotasHtml+'</div>';
+  }).join('');
+
+  // Event delegation
+  el.onclick = function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var gid = btn.getAttribute('data-gid');
+    var del = btn.getAttribute('data-del');
+    if (gid) editarGastoTarjeta(gid);
+    if (del) eliminarGastoTarjeta(del);
+  };
+}
+
+function pagarCuotaTarjeta(gid, ci) {
+  var g = DB.gastosTarjeta.find(function(x){return String(x.id)===String(gid);});
+  if (!g) return;
+  var c = g.cuotas[ci];
+  var ctasOpts = DB.cuentas.filter(function(ct){return ct.uso!=='tarjeta';})
+    .map(function(ct){return '<option value="'+ct.id+'">'+ct.nombre+'</option>';}).join('');
+  document.getElementById('confirm-titulo').textContent = 'Pagar cuota '+c.num+'/'+g.cuotas.length;
+  document.getElementById('confirm-msg').innerHTML =
+    '<div style="margin-bottom:8px">'+g.desc+' — <strong>'+fmt(c.monto)+'</strong></div>'+
+    '<div class="form-row"><label>¿De qué cuenta?</label><select id="pag-cuenta">'+ctasOpts+'</select></div>'+
+    '<div class="form-row"><label>Fecha</label><input id="pag-fecha" type="date" value="'+hoyStr()+'"></div>';
+  document.getElementById('confirm-ok').textContent = 'Confirmar pago';
+  document.getElementById('confirm-ok').onclick = function(){
+    var cuenta = document.getElementById('pag-cuenta').value;
+    var fecha = document.getElementById('pag-fecha').value || hoyStr();
+    var movId = uid();
+    DB.movimientos.push({id:movId, tipo:'egreso', desc:g.desc+' (cuota '+c.num+'/'+g.cuotas.length+')', monto:c.monto, fecha:fecha, cat:'Tarjeta', cuenta:cuenta, notas:'', trabajoId:null});
+    c.pagado=true; c.movId=movId;
+    saveDB(); cerrarModal('modal-confirm'); renderTarjeta(); renderMovs(); renderInicio();
+    toast('Cuota pagada ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function editarGastoTarjeta(gid) {
+  var g = DB.gastosTarjeta.find(function(x){return String(x.id)===String(gid);});
+  if (!g) return;
+  document.getElementById('confirm-titulo').textContent = 'Editar descripción';
+  document.getElementById('confirm-msg').innerHTML = '<input id="edit-desc" type="text" value="'+g.desc+'" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px">';
+  document.getElementById('confirm-ok').textContent = 'Guardar';
+  document.getElementById('confirm-ok').onclick = function(){
+    var v = document.getElementById('edit-desc').value.trim();
+    if (v) g.desc=v;
+    saveDB(); cerrarModal('modal-confirm'); renderTarjeta(); toast('Actualizado ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function eliminarGastoTarjeta(gid) {
+  var g = DB.gastosTarjeta.find(function(x){return String(x.id)===String(gid);});
+  if (!g) return;
+  confirmar('¿Eliminar "'+g.desc+'"?',
+    g.cuotas.some(function(c){return c.pagado;}) ? 'Se borran también los movimientos de cuotas pagadas.' : 'Esta acción no se puede deshacer.',
+    'Eliminar', function(){
+      g.cuotas.forEach(function(c){ if(c.movId) marcarBorrados('movimientos', function(m){return m.id===c.movId;}); });
+      marcarBorrados('gastosTarjeta', function(x){return String(x.id)===String(gid);});
+      saveDB(); renderTarjeta(); renderMovs(); renderInicio(); toast('Compra eliminada');
+    });
+}
+
+// ── CONCILIAR CON LOS BANCOS ─────────────────────────────────────
+var extractoActual = null;
+function cuentasBanco() { return DB.cuentas.filter(function(c){return c.uso!=='tarjeta';}); }
+function r2(n) { return Math.round(n*100)/100; }
+
+function renderConciliar() {
+  var box = document.getElementById('conc-box'); if (!box) return;
+  var real = DB.config.ultReales || {};
+  box.innerHTML =
+    '<div style="font-size:12px;color:var(--t2);margin-bottom:8px">Poné lo que dice cada banco ahora y la app te muestra la diferencia.</div>'+
+    cuentasBanco().map(function(c){
+      return '<div class="row2"><div><div style="font-size:13px;font-weight:600">'+c.nombre+'</div>'+
+        '<div style="font-size:11px;color:var(--t2)">En la app: '+fmt(saldoCuenta(c.id))+'</div></div>'+
+        '<input class="inp conc-real" data-cta="'+c.id+'" type="number" step="0.01" placeholder="saldo del banco" value="'+(real[c.id]!==undefined?real[c.id]:'')+'" style="width:150px"></div>';
+    }).join('')+
+    '<button class="btn pri full" style="margin-top:8px" onclick="compararSaldos()">Comparar saldos</button>'+
+    '<div id="conc-saldos"></div>'+
+    '<div style="margin-top:12px;border-top:1px solid var(--s2);padding-top:10px">'+
+      '<div style="font-size:12px;color:var(--t2);margin-bottom:6px">¿Tenés un archivo de extracto (.json)? Compara movimiento por movimiento.</div>'+
+      '<input type="file" id="conc-file" accept=".json" onchange="cargarExtracto(this)" style="font-size:12px"></div>'+
+    (DB.config.saldoInicial ? '<div class="warn-box" style="margin-top:10px">Hay un <strong>saldo inicial de '+fmt(DB.config.saldoInicial)+'</strong> que no pertenece a ninguna cuenta y suma al total. <button class="btn mini" onclick="ponerSaldoInicialEnCero()">Poner en $0</button></div>' : '')+
+    '<div id="conc-dups"></div>';
+  mostrarDuplicados();
+  if (extractoActual) compararExtracto(); else document.getElementById('conc-res').innerHTML = '';
+}
+
+function ponerSaldoInicialEnCero() { DB.config.saldoInicial = 0; saveDB(); refrescar(); renderInicio(); toast('Saldo inicial en $0 ✓'); }
+
+function filaSaldo(c, app, real) {
+  var dif = r2(real - app), ok = Math.abs(dif) < 0.5;
+  return '<div class="row2"><div><div style="font-size:13px;font-weight:600">'+c.nombre+'</div>'+
+    '<div style="font-size:11px;color:var(--t2)">App '+fmt(app)+' · Banco '+fmt(real)+'</div></div>'+
+    '<div style="text-align:right"><div style="font-weight:700;color:'+(ok?'var(--green)':'var(--red)')+'">'+(ok?'✓ Coincide':(dif>0?'Falta ':'Sobra ')+fmt(Math.abs(dif)))+'</div>'+
+    (ok ? '' : '<button class="btn mini" data-aj="'+c.id+'" data-dif="'+dif+'">Crear ajuste</button>')+'</div></div>';
+}
+
+function compararSaldos() {
+  var real = {}, ok = true, filas = '';
+  document.querySelectorAll('.conc-real').forEach(function(i){ if (i.value!=='') real[i.getAttribute('data-cta')] = parseFloat(i.value); });
+  DB.config.ultReales = real;
+  cuentasBanco().forEach(function(c){
+    if (real[c.id]===undefined) return;
+    if (Math.abs(real[c.id]-saldoCuenta(c.id)) >= 0.5) ok = false;
+    filas += filaSaldo(c, saldoCuenta(c.id), real[c.id]);
+  });
+  DB.config.ultConc = {fecha: hoyStr(), ok: ok};
+  saveDB();
+  var el = document.getElementById('conc-saldos');
+  el.innerHTML = '<div style="margin-top:8px">'+(filas || '<div class="empty" style="padding:10px">Cargá al menos un saldo</div>')+'</div>';
+  el.onclick = function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var cid = b.getAttribute('data-aj'); if (cid) crearAjuste(cid, parseFloat(b.getAttribute('data-dif')));
+  };
+}
+
+function crearAjuste(cid, dif) {
+  confirmar('Crear ajuste de '+fmt(Math.abs(dif)),
+    'Esto tapa la diferencia de '+ctaNombre(cid)+', pero no explica el motivo. Usalo cuando ya revisaste y no encontrás de dónde viene.',
+    'Crear ajuste', function(){
+      DB.movimientos.push({id:uid(), tipo: dif>0?'ingreso':'egreso', desc:'Ajuste de saldo (conciliación)', monto:Math.abs(dif), fecha:hoyStr(), cat:'Ajuste', cuenta:cid, notas:'', trabajoId:null});
+      saveDB(); refrescar(); renderInicio(); toast('Ajuste creado');
+    });
+}
+
+function mostrarDuplicados() {
+  var el = document.getElementById('conc-dups'); if (!el) return;
+  var g = {};
+  DB.movimientos.forEach(function(m){
+    var k = [m.tipo, m.monto, m.fecha, m.cuenta||'', m.cuentaOrig||'', m.cuentaDest||''].join('|');
+    (g[k] = g[k] || []).push(m);
+  });
+  var dups = Object.keys(g).filter(function(k){return g[k].length>1;}).map(function(k){return g[k];});
+  if (!dups.length) { el.innerHTML = '<div class="ok-box" style="margin-top:10px">Sin posibles duplicados ✓</div>'; el.onclick=null; return; }
+  el.innerHTML = '<div class="warn-box" style="margin-top:10px">Posibles duplicados (mismo tipo, monto, fecha y cuenta). Puede ser legítimo: revisalo.</div>'+
+    dups.map(function(grp){
+      return '<div class="card" style="margin-bottom:6px">'+grp.map(function(m){
+        return '<div class="row2"><div><div class="mov-desc">'+m.desc+'</div><div class="mov-meta">'+fmtF(m.fecha)+' · '+fmt(m.monto)+' · '+(m.tipo==='transferencia'?ctaNombre(m.cuentaOrig)+' → '+ctaNombre(m.cuentaDest):ctaNombre(m.cuenta))+'</div></div>'+
+          '<button class="btn mini" data-delmov="'+m.id+'">🗑</button></div>';
+      }).join('')+'</div>';
+    }).join('');
+  el.onclick = function(e){ var b = e.target.closest('button'); if (!b) return; var id = b.getAttribute('data-delmov'); if (id) eliminarMov(Number(id)); };
+}
+
+// ---- extracto del banco ----
+function cargarExtracto(input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var o = JSON.parse(r.result);
+      if (!o.eventos || !o.ventana) throw new Error('no parece un extracto');
+      extractoActual = o; compararExtracto();
+      toast('Extracto cargado: '+o.eventos.length+' movimientos');
+    } catch(e) { toast('Archivo inválido: '+e.message); }
+  };
+  r.readAsText(f);
+}
+function sumarDias(f, n) { var d = new Date(f+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function difDias(a, b) { return Math.abs((new Date(a+'T12:00:00') - new Date(b+'T12:00:00'))/86400000); }
+function mismoImporte(a, b) { return Math.abs(a-b) < 0.5; }
+function mismaCuentaEv(m, e) { return e.tipo==='transferencia' ? (m.cuentaOrig===e.orig && m.cuentaDest===e.dest) : (m.cuenta===e.cuenta); }
+function evCuentasTxt(e) { return e.tipo==='transferencia' ? ctaNombre(e.orig)+' → '+ctaNombre(e.dest) : ctaNombre(e.cuenta); }
+function movCuentasTxt(m) { return m.tipo==='transferencia' ? ctaNombre(m.cuentaOrig)+' → '+ctaNombre(m.cuentaDest) : ctaNombre(m.cuenta); }
+function signo(e) { return e.tipo==='ingreso' ? '+' : e.tipo==='egreso' ? '−' : ''; }
+
+function agregarDeEvento(e) {
+  var base = {id: uid()+Math.floor(Math.random()*1000), desc:e.desc, monto:e.monto, fecha:e.fecha, notas:'Conciliación con extracto'};
+  if (e.tipo==='transferencia') DB.movimientos.push(Object.assign(base, {tipo:'transferencia', cuentaOrig:e.orig, cuentaDest:e.dest, bancoOk:true}));
+  else DB.movimientos.push(Object.assign(base, {tipo:e.tipo, cat:e.cat||(e.tipo==='ingreso'?'Otro':'Otros'), cuenta:e.cuenta, trabajoId:null}));
+  // Si es un aporte de un trabajo, lo deja anotado en el trabajo (y lo marca pagado cuando están Colegio y Caja)
+  if (e.marcaAportes) {
+    var t = DB.trabajos.find(function(x){ return String(x.cliente).toLowerCase().indexOf(e.marcaAportes) !== -1; });
+    if (t && t.aportes) {
+      var mid = DB.movimientos[DB.movimientos.length-1].id;
+      DB.movimientos[DB.movimientos.length-1].trabajoId = t.id;
+      t.aportes.movIds = (t.aportes.movIds||[]).concat([mid]);
+      if (t.aportes.movIds.length >= (t.aportes.items||[]).length) t.aportes.pagado = true;
+    }
+  }
+}
+
+function compararExtracto() {
+  var ex = extractoActual, res = document.getElementById('conc-res');
+  if (!ex || !res) return;
+  var cs = {}; (ex.cuentas||[]).forEach(function(c){ cs[c] = true; });
+  var d0 = sumarDias(ex.ventana.desde, -3), d1 = sumarDias(ex.ventana.hasta, 3);
+  var apps = DB.movimientos.filter(function(m){
+    return m.fecha>=d0 && m.fecha<=d1 && (cs[m.cuenta] || cs[m.cuentaOrig] || cs[m.cuentaDest]);
+  });
+  var usados = {};
+  ex.eventos.forEach(function(e){ e._r = null; e._m = null; });
+  // 1) coinciden exacto
+  ex.eventos.forEach(function(e){
+    var m = apps.find(function(x){ return !usados[x.id] && x.tipo===e.tipo && mismoImporte(x.monto,e.monto) && mismaCuentaEv(x,e) && difDias(x.fecha,e.fecha)<=3; });
+    if (m) { usados[m.id] = true; e._r = 'ok'; }
+  });
+  // 2) mismo importe pero otra cuenta
+  ex.eventos.forEach(function(e){
+    if (e._r) return;
+    var m = apps.find(function(x){ return !usados[x.id] && x.tipo===e.tipo && mismoImporte(x.monto,e.monto) && difDias(x.fecha,e.fecha)<=3; });
+    if (m) { usados[m.id] = true; e._r = 'otra'; e._m = m; }
+  });
+  ex.eventos.forEach(function(e){ if (!e._r) e._r = 'falta'; });
+  var nOk = ex.eventos.filter(function(e){return e._r==='ok';}).length;
+  var otra = ex.eventos.map(function(e,i){return {e:e,i:i};}).filter(function(x){return x.e._r==='otra';});
+  var faltan = ex.eventos.map(function(e,i){return {e:e,i:i};}).filter(function(x){return x.e._r==='falta';});
+  var sobran = apps.filter(function(m){ return !usados[m.id] && m.fecha>=ex.ventana.desde && m.fecha<=ex.ventana.hasta; })
+                   .sort(function(a,b){return a.fecha.localeCompare(b.fecha);});
+
+  var h = '<div class="'+(nOk===ex.eventos.length?'ok-box':'warn-box')+'"><strong>'+nOk+' de '+ex.eventos.length+'</strong> movimientos del banco ya coinciden con la app'+(nOk===ex.eventos.length?' ✓':'')+
+          ' · ventana '+fmtF(ex.ventana.desde)+' al '+fmtF(ex.ventana.hasta)+'</div>';
+
+  if (ex.saldosReales) {
+    h += '<div class="sec">Saldos: app vs banco</div><div class="card">'+
+      cuentasBanco().filter(function(c){return ex.saldosReales[c.id]!==undefined;}).map(function(c){ return filaSaldo(c, saldoCuenta(c.id), ex.saldosReales[c.id]); }).join('')+
+      '<div style="font-size:11px;color:var(--t2);margin-top:6px">Si después de corregir todo lo de abajo queda diferencia, viene de movimientos anteriores a la ventana.</div></div>';
+  }
+  if (otra.length) {
+    h += '<div class="sec">⚠ Están en la app, pero en otra cuenta ('+otra.length+')</div><div class="card">'+otra.map(function(x){
+      var e = x.e, m = e._m;
+      return '<div class="row2"><div><div class="mov-desc">'+m.desc+'</div>'+
+        '<div class="mov-meta">'+fmtF(m.fecha)+' · '+fmt(m.monto)+'</div>'+
+        '<div class="mov-meta">App: <strong>'+movCuentasTxt(m)+'</strong> → Banco: <strong>'+evCuentasTxt(e)+'</strong></div></div>'+
+        '<button class="btn pri mini" data-fix="'+x.i+'">Corregir cuenta</button></div>';
+    }).join('')+'</div>';
+  }
+  if (faltan.length) {
+    h += '<div class="sec">➕ Están en el banco y faltan en la app ('+faltan.length+')</div><div class="card">'+faltan.map(function(x){
+      var e = x.e;
+      return '<div class="row2"><div><div class="mov-desc">'+e.desc+'</div>'+
+        '<div class="mov-meta">'+fmtF(e.fecha)+' · '+signo(e)+fmt(e.monto)+' · '+evCuentasTxt(e)+'</div>'+
+        (e.nota ? '<div style="font-size:11px;color:#92400e;margin-top:2px">'+e.nota+'</div>' : '')+'</div>'+
+        '<button class="btn green mini" data-add="'+x.i+'">Agregar</button></div>';
+    }).join('')+
+    (faltan.filter(function(x){return !x.e.nota;}).length>1 ? '<button class="btn full" style="margin-top:8px;font-size:12px" data-addall="1">Agregar todas las que no tienen aviso</button>' : '')+'</div>';
+  }
+  if (sobran.length) {
+    h += '<div class="sec">➖ Están en la app y no figuran en el banco ('+sobran.length+')</div><div class="card">'+sobran.map(function(m){
+      return '<div class="row2"><div><div class="mov-desc">'+m.desc+'</div>'+
+        '<div class="mov-meta">'+fmtF(m.fecha)+' · '+(m.tipo==='ingreso'?'+':m.tipo==='egreso'?'−':'')+fmt(m.monto)+' · '+movCuentasTxt(m)+'</div></div>'+
+        '<div style="display:flex;gap:4px"><button class="btn mini" data-edit="'+m.id+'">✎</button><button class="btn mini" data-del="'+m.id+'">🗑</button></div></div>';
+    }).join('')+'</div>';
+  }
+  if (!otra.length && !faltan.length && !sobran.length) h += '<div class="ok-box">Todo coincide con el extracto ✓</div>';
+  res.innerHTML = h;
+
+  res.onclick = function(ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var fix = b.getAttribute('data-fix'), add = b.getAttribute('data-add'), all = b.getAttribute('data-addall'),
+        ed = b.getAttribute('data-edit'), del = b.getAttribute('data-del'), aj = b.getAttribute('data-aj');
+    if (fix !== null) {
+      var e = ex.eventos[Number(fix)], m = e._m; if (!m) return;
+      if (e.tipo==='transferencia') { m.cuentaOrig = e.orig; m.cuentaDest = e.dest; } else { m.cuenta = e.cuenta; }
+      saveDB(); compararExtracto(); renderInicio(); toast('Cuenta corregida ✓');
+    } else if (add !== null) {
+      agregarDeEvento(ex.eventos[Number(add)]); saveDB(); compararExtracto(); renderInicio(); toast('Agregado ✓');
+    } else if (all) {
+      var n = 0; ex.eventos.forEach(function(e){ if (e._r==='falta' && !e.nota) { agregarDeEvento(e); n++; } });
+      saveDB(); compararExtracto(); renderInicio(); toast(n+' movimientos agregados ✓');
+    } else if (ed) { editarMov(Number(ed)); }
+    else if (del) { eliminarMov(Number(del)); }
+    else if (aj) { crearAjuste(aj, parseFloat(b.getAttribute('data-dif'))); }
+  };
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────
+function renderConfig() {
+  renderConciliar();
+  var r = DB.config.reparto;
+  document.getElementById('cfg-emp').value = r.empresa;
+  document.getElementById('cfg-per').value = r.personal;
+  document.getElementById('cfg-aho').value = r.ahorro;
+  document.getElementById('cfg-tc').value = DB.config.tipoCambio||1200;
+
+  // Gastos fijos
+  var el = document.getElementById('lista-fijos');
+  var fijos = DB.config.gastosFijos||[];
+  el.innerHTML = fijos.map(function(f,i){
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
+      '<input value="'+f.desc+'" style="flex:1;padding:6px;border:1px solid var(--s2);border-radius:8px;font-size:13px" onchange="DB.config.gastosFijos['+i+'].desc=this.value">'+
+      '<input type="number" value="'+f.monto+'" style="width:110px;padding:6px;border:1px solid var(--s2);border-radius:8px;font-size:13px" onchange="DB.config.gastosFijos['+i+'].monto=parseFloat(this.value)||0">'+
+      '<button onclick="borrarFijo('+i+')" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--red)">✕</button>'+
+    '</div>';
+  }).join('');
+
+  // Cuentas
+  var cel = document.getElementById('lista-cuentas');
+  cel.innerHTML = DB.cuentas.map(function(c){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--s2)">'+
+      '<div><div style="font-size:13px;font-weight:600">'+c.nombre+'</div>'+
+      '<div style="font-size:11px;color:var(--t2)">'+c.tipo+' · '+c.uso+'</div></div>'+
+      '<button class="btn" style="font-size:12px" onclick="abrirModalCuenta(\''+c.id+'\')">✎</button>'+
+    '</div>';
+  }).join('');
+}
+
+function guardarConfig() {
+  var emp = parseInt(document.getElementById('cfg-emp').value)||0;
+  var per = parseInt(document.getElementById('cfg-per').value)||0;
+  var aho = parseInt(document.getElementById('cfg-aho').value)||0;
+  if (emp+per+aho !== 100) { toast('El reparto debe sumar 100%'); return; }
+  DB.config.reparto = {empresa:emp, personal:per, ahorro:aho};
+  saveDB(); toast('Configuración guardada ✓');
+}
+
+function guardarTC() {
+  DB.config.tipoCambio = parseFloat(document.getElementById('cfg-tc').value)||1200;
+  saveDB(); toast('Tipo de cambio actualizado ✓');
+}
+
+function agregarFijo() {
+  if (!DB.config.gastosFijos) DB.config.gastosFijos=[];
+  DB.config.gastosFijos.push({id:uid(), desc:'Nuevo gasto fijo', monto:0});
+  saveDB(); renderConfig();
+}
+
+function borrarFijo(i) {
+  DB.config.gastosFijos.splice(i,1);
+  saveDB(); renderConfig();
+}
+
+function abrirModalCuenta(id) {
+  // Simple prompt-style usando modal confirm
+  var c = id ? DB.cuentas.find(function(x){return x.id===id;}) : null;
+  document.getElementById('confirm-titulo').textContent = c ? 'Editar cuenta' : 'Nueva cuenta';
+  document.getElementById('confirm-msg').innerHTML =
+    '<div class="form-row"><label>Nombre</label><input id="cta-nombre" value="'+(c?c.nombre:'')+'" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px"></div>'+
+    '<div class="form-row"><label>Tipo</label><select id="cta-tipo" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px">'+
+    ['debito','prepaga','inversion','credito'].map(function(t){return '<option'+(c&&c.tipo===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></div>'+
+    '<div class="form-row"><label>Uso</label><select id="cta-uso" style="width:100%;padding:8px;border:1px solid var(--s2);border-radius:8px;font-size:14px">'+
+    ['empresa','personal','ahorro','movimientos','inversion','tarjeta'].map(function(u){return '<option'+(c&&c.uso===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></div>'+
+    (c?'<button class="btn danger full" onclick="eliminarCuenta(\''+id+'\')" style="margin-top:8px">Eliminar cuenta</button>':'');
+  document.getElementById('confirm-ok').textContent = 'Guardar';
+  document.getElementById('confirm-ok').onclick = function(){
+    var nombre = document.getElementById('cta-nombre').value.trim();
+    var tipo   = document.getElementById('cta-tipo').value;
+    var uso    = document.getElementById('cta-uso').value;
+    if (!nombre) { toast('Ingresá un nombre'); return; }
+    if (c) { c.nombre=nombre; c.tipo=tipo; c.uso=uso; }
+    else DB.cuentas.push({id:'c'+uid(), nombre:nombre, tipo:tipo, uso:uso});
+    saveDB(); cerrarModal('modal-confirm'); renderConfig(); toast('Cuenta guardada ✓');
+  };
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function eliminarCuenta(cid) {
+  cerrarModal('modal-confirm');
+  confirmar('¿Eliminar cuenta?','No se borran los movimientos ya registrados.','Eliminar',function(){
+    DB.cuentas = DB.cuentas.filter(function(c){return c.id!==cid;});
+    saveDB(); renderConfig(); toast('Cuenta eliminada');
+  });
+}
+
+function exportarJSON() {
+  var str = JSON.stringify(DB, null, 2);
+  var blob = new Blob([str], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FinanzasWalter_backup_'+hoyStr()+'.json';
+  a.click();
+}
+
+function importarJSON(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (data.trabajos || data.movimientos || data.config) {
+        DB = data;
+        if (!DB.gastosTarjeta) DB.gastosTarjeta=[];
+        if (!DB.ofrenda) DB.ofrenda=[];
+        if (!DB.cuentas) DB.cuentas=defaultDB().cuentas;
+        if (!DB.config) DB.config=defaultDB().config;
+        saveDB(); renderInicio(); toast('Datos importados ✓');
+      } else { toast('Formato de archivo no reconocido'); }
+    } catch(e) { toast('Error al leer el archivo'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetearTodo() {
+  confirmar('⚠ Resetear todo','Se borran TODOS los datos. Esta acción no se puede deshacer.','Resetear',function(){
+    localStorage.removeItem(DB_KEY); location.reload();
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+function iniciarApp(user) {
+  var foto = document.getElementById('user-photo');
+  if (user.photoURL) { foto.src = user.photoURL; foto.style.display='block'; }
+  document.getElementById('app-sub').textContent = 'V30 · ' + (user.displayName||user.email);
+  document.getElementById('auth-screen').style.display = 'none';
+
+  var now = new Date();
+  selMes = now.getMonth(); selAnio = now.getFullYear();
+  document.getElementById('mes-label').textContent = MESES[selMes]+' '+selAnio;
+
+  toast('Sincronizando datos...');
+  fbDB.collection('usuarios').doc(user.uid).get().then(function(snap) {
+    if (snap.exists) {
+      var remoto = JSON.parse(snap.data().data);
+      localStorage.setItem(DB_KEY, JSON.stringify(remoto));
+      toast('Datos sincronizados ✓');
+    }
+    loadDB();
+    renderInicio();
+    actualizarBadge();
+    escucharNube(user);
+  }).catch(function(e) {
+    console.error('Firebase load error:', e);
+    loadDB();
+    renderInicio();
+  });
+}
+
+function cerrarSesion() {
+  if (unsubSnap) { try { unsubSnap(); } catch(e) {} unsubSnap = null; }
+  fbAuth.signOut().then(function(){
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('user-photo').style.display = 'none';
+  });
+}
+
+window.onload = function() {
+  document.getElementById('btn-google-login').onclick = function() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    var errEl = document.getElementById('auth-error');
+    errEl.style.display = 'none';
+    fbAuth.signInWithPopup(provider).catch(function(e) {
+      errEl.textContent = 'Error al iniciar sesión: ' + e.message;
+      errEl.style.display = 'block';
+    });
+  };
+
+  fbAuth.onAuthStateChanged(function(user) {
+    if (user) {
+      iniciarApp(user);
+    } else {
+      document.getElementById('auth-screen').style.display = 'flex';
+    }
+  });
+
+  var now = new Date();
+  selMes = now.getMonth(); selAnio = now.getFullYear();
+  document.getElementById('mes-label').textContent = MESES[selMes]+' '+selAnio;
+};
+</script>
+</body>
+</html>

@@ -112,17 +112,19 @@ $('btn-guardar').onclick = function(){
   if(!desc){ msg('Poné en qué gasté','err'); return; }
   var btn = $('btn-guardar'); btn.disabled = true; msg('Guardando…');
   var ref = db.collection('usuarios').doc(user.uid);
-  // Lee lo último de la nube justo antes de guardar, para no pisar nada
-  ref.get().then(function(s){
-    var DB = JSON.parse(s.data().data);
-    DB.movimientos.push({
-      id: Date.now()+Math.floor(Math.random()*10000),
-      tipo:'egreso', desc:desc, monto:monto,
-      fecha: $('fecha').value || hoy(),
-      cat: $('cat').value, cuenta: $('cuenta').value,
-      notas:'', trabajoId:null
+  // Transacción: lee y guarda de forma atómica, sin pisar lo de la app grande
+  db.runTransaction(function(tx){
+    return tx.get(ref).then(function(s){
+      var DB = JSON.parse(s.data().data);
+      DB.movimientos.push({
+        id: Date.now()+Math.floor(Math.random()*10000),
+        tipo:'egreso', desc:desc, monto:monto,
+        fecha: $('fecha').value || hoy(),
+        cat: $('cat').value, cuenta: $('cuenta').value,
+        notas:'', trabajoId:null
+      });
+      tx.set(ref,{data: JSON.stringify(DB), updated: new Date().toISOString()});
     });
-    return ref.set({data: JSON.stringify(DB), updated: new Date().toISOString()});
   }).then(function(){
     localStorage.setItem('gr_cuenta',$('cuenta').value);
     localStorage.setItem('gr_cat',$('cat').value);
