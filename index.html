@@ -634,6 +634,14 @@ function editarMeta(id) {
 function delMesT(t) { var mk = mesKey(); return !!t && ((t.fecha && t.fecha.startsWith(mk)) || (t.cuotas||[]).some(function(c){return c.pagado && c.fechaCobro && c.fechaCobro.startsWith(mk);})); }
 function trabDeOfr(o) { return DB.trabajos.find(function(x){return String(x.id)===String(o.trabajoId);}); }
 function fmtN(n){ return Math.round(n).toLocaleString("es-AR"); }
+function faltaCobrarTotal() {
+  // lo que falta cobrar de cada trabajo = total acordado − lo ya cobrado (aunque no haya cargado todas las cuotas)
+  return DB.trabajos.filter(function(t){return t.estado!=='archivado';}).reduce(function(s,t){
+    var tot = t.total||0, cob = cobradoDe(t);
+    var pendCuotas = (t.cuotas||[]).filter(function(c){return !c.pagado;}).reduce(function(a,c){return a+c.monto;},0);
+    return s + Math.max(tot - cob, pendCuotas);
+  },0);
+}
 function renderInicioExtra() {
   var el = document.getElementById('inicio-extra'); if (!el) return;
   var ofrAll = ofrendasPendientes();
@@ -667,7 +675,7 @@ function renderInicioExtra() {
   var movs = movsDelMes();
   var ing = movs.filter(function(m){return m.tipo==='ingreso';}).reduce(function(a,m){return a+m.monto;},0);
   var egr = movs.filter(function(m){return m.tipo==='egreso';}).reduce(function(a,m){return a+m.monto;},0);
-  var pc = 0; DB.trabajos.forEach(function(t){ (t.cuotas||[]).forEach(function(c){ if(!c.pagado) pc += c.monto; }); });
+  var pc = faltaCobrarTotal();
   h += '<div class="card" style="margin-bottom:10px"><div style="font-size:12px;color:var(--t2);margin-bottom:6px">Este mes</div>'+
     '<div class="row2"><span>Entró</span><strong style="color:var(--green)">'+fmt(ing)+'</strong></div>'+
     '<div class="row2"><span>Salió</span><strong style="color:var(--red)">'+fmt(egr)+'</strong></div>'+
@@ -691,10 +699,7 @@ function renderInicio() {
   document.getElementById('kpi-bal').textContent = fmt(ing-egr);
 
   // Pendiente cobrar
-  var pend = 0;
-  DB.trabajos.forEach(function(t){
-    (t.cuotas||[]).forEach(function(c){ if(!c.pagado) pend += c.monto; });
-  });
+  var pend = faltaCobrarTotal();
   document.getElementById('kpi-pend').textContent = fmt(pend);
 
   // Cuentas strip
